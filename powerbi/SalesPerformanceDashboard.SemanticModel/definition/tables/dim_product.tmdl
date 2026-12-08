@@ -1,0 +1,51 @@
+table dim_product
+	lineageTag: 10000003-0000-0000-0000-000000000001
+
+	column product_key
+		dataType: int64
+		isKey
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column product_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column product_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_name
+
+	column category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category
+
+	column sub_category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: sub_category
+
+	column list_unit_price
+		dataType: double
+		summarizeBy: none
+		sourceColumn: list_unit_price
+
+	hierarchy 'Product Hierarchy'
+		level Category
+			column: category
+		level 'Sub-Category'
+			column: sub_category
+		level Product
+			column: product_name
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Vikhyat Mathur\.gemini\antigravity\scratch\sales-performance-dashboard\data\cleaned\dim_product.csv"),[Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"product_key", Int64.Type}, {"product_id", type text}, {"product_name", type text}, {"category", type text}, {"sub_category", type text}, {"list_unit_price", type number}})
+				in
+				    #"Changed Type"

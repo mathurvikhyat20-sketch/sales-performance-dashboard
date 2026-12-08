@@ -1,0 +1,33 @@
+table dim_customer
+	lineageTag: 10000006-0000-0000-0000-000000000001
+
+	column customer_key
+		dataType: int64
+		isKey
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column customer_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column customer_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_name
+
+	column segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: segment
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Vikhyat Mathur\.gemini\antigravity\scratch\sales-performance-dashboard\data\cleaned\dim_customer.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"customer_key", Int64.Type}, {"customer_id", type text}, {"customer_name", type text}, {"segment", type text}})
+				in
+				    #"Changed Type"

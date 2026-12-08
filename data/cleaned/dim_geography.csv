@@ -1,0 +1,17 @@
+geography_key,country,region,state,city
+1,United States,East,Massachusetts,Boston
+2,United States,East,New Jersey,Newark
+3,United States,East,New York,New York
+4,United States,East,Pennsylvania,Philadelphia
+5,United States,North,Illinois,Chicago
+6,United States,North,Michigan,Detroit
+7,United States,North,Minnesota,Minneapolis
+8,United States,North,Ohio,Columbus
+9,United States,South,Florida,Miami
+10,United States,South,Georgia,Atlanta
+11,United States,South,North Carolina,Charlotte
+12,United States,South,Texas,Austin
+13,United States,West,Arizona,Phoenix
+14,United States,West,California,San Francisco
+15,United States,West,Colorado,Denver
+16,United States,West,Washington,Seattle

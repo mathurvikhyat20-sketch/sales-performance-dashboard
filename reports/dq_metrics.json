@@ -1,0 +1,31 @@
+{
+  "raw_rows": 5062,
+  "duplicate_rows": 18,
+  "error_quarantined_rows": 44,
+  "cleaned_rows": 5000,
+  "row_conservation_passed": true,
+  "quarantine_reason_counts": {
+    "ERR_INVALID_OR_NULL_SALES": 20,
+    "ERR_INVALID_DATE": 8,
+    "ERR_NEGATIVE_AMOUNT": 12,
+    "ERR_MISSING_GEOGRAPHY": 4
+  },
+  "recovered_currency_sales": 15,
+  "recovered_date_formats": 12,
+  "standardized_text_rows": 28,
+  "imputed_region_from_state": 8,
+  "imputed_unknown_customer": 10,
+  "cleaned_total_sales": 4069385.9,
+  "cleaned_total_profit": 883971.04,
+  "cleaned_profit_margin_pct": 21.72,
+  "distinct_orders": 5000,
+  "total_units_sold": 10839,
+  "star_schema_counts": {
+    "dim_date_rows": 734,
+    "dim_customer_rows": 451,
+    "dim_product_rows": 40,
+    "dim_geography_rows": 16,
+    "dim_channel_rows": 3,
+    "fact_sales_rows": 5000
+  }
+}

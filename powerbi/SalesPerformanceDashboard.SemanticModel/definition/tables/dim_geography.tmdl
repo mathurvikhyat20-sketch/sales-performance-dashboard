@@ -1,0 +1,49 @@
+table dim_geography
+	lineageTag: 10000004-0000-0000-0000-000000000001
+
+	column geography_key
+		dataType: int64
+		isKey
+		summarizeBy: none
+		sourceColumn: geography_key
+
+	column country
+		dataType: string
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: country
+
+	column region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region
+
+	column state
+		dataType: string
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: state
+
+	column city
+		dataType: string
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+	hierarchy 'Geography Hierarchy'
+		level Region
+			column: region
+		level State
+			column: state
+		level City
+			column: city
+
+	partition dim_geography = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Vikhyat Mathur\.gemini\antigravity\scratch\sales-performance-dashboard\data\cleaned\dim_geography.csv"),[Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"geography_key", Int64.Type}, {"country", type text}, {"region", type text}, {"state", type text}, {"city", type text}})
+				in
+				    #"Changed Type"

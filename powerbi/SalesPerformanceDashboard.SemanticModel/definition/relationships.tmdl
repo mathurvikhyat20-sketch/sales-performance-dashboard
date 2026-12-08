@@ -1,0 +1,24 @@
+relationship r_fact_date
+	fromColumn: fact_sales.date_key
+	toColumn: dim_date.date_key
+
+relationship r_fact_ship_date
+	isActive: false
+	fromColumn: fact_sales.ship_date_key
+	toColumn: dim_date.date_key
+
+relationship r_fact_product
+	fromColumn: fact_sales.product_key
+	toColumn: dim_product.product_key
+
+relationship r_fact_geography
+	fromColumn: fact_sales.geography_key
+	toColumn: dim_geography.geography_key
+
+relationship r_fact_channel
+	fromColumn: fact_sales.channel_key
+	toColumn: dim_channel.channel_key
+
+relationship r_fact_customer
+	fromColumn: fact_sales.customer_key
+	toColumn: dim_customer.customer_key

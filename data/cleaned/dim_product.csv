@@ -1,0 +1,41 @@
+product_key,product_id,product_name,category,sub_category,list_unit_price
+1,PROD-001,Apple AirPods Pro 2,Electronics,Audio,249.0
+2,PROD-002,Sony WH-1000XM5 Headphones,Electronics,Audio,399.0
+3,PROD-003,Dell UltraSharp 27 4K Monitor,Electronics,Monitors,579.0
+4,PROD-004,Logitech MX Master 3S Mouse,Electronics,Accessories,99.0
+5,PROD-005,"Apple MacBook Air M3 13""",Electronics,Computers,1099.0
+6,PROD-006,Samsung Galaxy Tab S9,Electronics,Computers,799.0
+7,PROD-007,Anker 737 Power Bank,Electronics,Accessories,149.0
+8,PROD-008,Keychron K8 Pro Keyboard,Electronics,Accessories,119.0
+9,PROD-009,Bose SoundLink Revolve+,Electronics,Audio,329.0
+10,PROD-010,"LG C4 42"" OLED Display",Electronics,Monitors,1199.0
+11,PROD-011,Herman Miller Aeron Chair,Furniture,Chairs,1295.0
+12,PROD-012,Secretlab TITAN Evo Chair,Furniture,Chairs,549.0
+13,PROD-013,FlexiSpot E7 Standing Desk,Furniture,Desks,479.0
+14,PROD-014,IKEA Bekant Conference Table,Furniture,Desks,349.0
+15,PROD-015,Safran Modular Bookshelf,Furniture,Storage,229.0
+16,PROD-016,Steelcase Leap Ergonomic Chair,Furniture,Chairs,995.0
+17,PROD-017,Uplift V2 Bamboo Desk,Furniture,Desks,699.0
+18,PROD-018,Bush Business File Cabinet,Furniture,Storage,279.0
+19,PROD-019,HP LaserJet Pro MFP Printer,Office Supplies,Machines,389.0
+20,PROD-020,Fellowes Powershred 99Ci,Office Supplies,Machines,299.0
+21,PROD-021,Hammermill Copy Paper Case,Office Supplies,Paper,54.0
+22,PROD-022,Moleskine Classic Notebook Pack,Office Supplies,Paper,42.0
+23,PROD-023,Pilot G2 Gel Pens (36-Pack),Office Supplies,Binders & Pens,38.0
+24,PROD-024,Avery Heavy-Duty Binders (6-Pack),Office Supplies,Binders & Pens,46.0
+25,PROD-025,Quartet Glass Whiteboard 48x36,Office Supplies,Presentation,189.0
+26,PROD-026,Dymo LabelWriter 550 Turbo,Office Supplies,Machines,149.0
+27,PROD-027,Patagonia Nano Puff Jacket,Apparel,Outerwear,239.0
+28,PROD-028,North Face Thermoball Eco,Apparel,Outerwear,229.0
+29,PROD-029,Nike Air Zoom Pegasus 41,Apparel,Footwear,139.0
+30,PROD-030,Adidas Ultraboost Light,Apparel,Footwear,189.0
+31,PROD-031,Lululemon ABC Classic Pant,Apparel,Activewear,128.0
+32,PROD-032,Levi's 511 Slim Fit Jeans,Apparel,Casualwear,69.5
+33,PROD-033,Allbirds Wool Runners,Apparel,Footwear,110.0
+34,PROD-034,Columbia Rainier Shell,Apparel,Outerwear,159.0
+35,PROD-035,SanDisk 2TB Extreme SSD,Electronics,Storage,179.0
+36,PROD-036,Logitech Brio 4K Webcam,Electronics,Accessories,169.0
+37,PROD-037,Elgato Key Light Air,Electronics,Accessories,129.0
+38,PROD-038,Post-it Super Sticky Notes Bulk,Office Supplies,Paper,29.0
+39,PROD-039,Tripp Lite 12-Outlet Surge,Office Supplies,Accessories,44.0
+40,PROD-040,Samsonite Pro Slim Backpack,Apparel,Accessories,155.0

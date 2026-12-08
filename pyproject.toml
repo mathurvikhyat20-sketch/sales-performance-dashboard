@@ -1,0 +1,27 @@
+[project]
+name = "sales-performance-dashboard"
+version = "0.1.0"
+description = "Industry-grade Retail & E-Commerce Sales Performance Dashboard (Python pandas, Oracle SQL Star Schema, Power BI)"
+readme = "README.md"
+authors = [
+    { name = "Vikhyat Mathur", email = "mathurvikhyat20@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "nbformat>=5.11.1",
+    "numpy>=2.5.5",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[project.scripts]
+sales-performance-dashboard = "sales_performance_dashboard:main"
+
+[build-system]
+requires = ["uv_build>=0.12.14,<0.13.0"]
+build-backend = "uv_build"

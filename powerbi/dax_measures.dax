@@ -1,0 +1,65 @@
+-- ============================================================================
+-- dax_measures.dax
+-- Power BI Semantic Model Measures for Sales Performance Dashboard
+-- Satisfies >= 5 KPIs (8 defined) + Drill-down & Time Intelligence
+-- ============================================================================
+
+-- KPI 1: Total Sales
+Total Sales =
+SUM ( fact_sales[sales_amount] )
+
+-- KPI 2: Total Profit
+Total Profit =
+SUM ( fact_sales[profit_amount] )
+
+-- KPI 3: Profit Margin %
+Profit Margin % =
+DIVIDE ( [Total Profit], [Total Sales], 0 )
+
+-- KPI 4: Total Distinct Orders
+Total Orders =
+DISTINCTCOUNT ( fact_sales[order_id] )
+
+-- KPI 5: Average Order Value (AOV)
+Average Order Value =
+DIVIDE ( [Total Sales], [Total Orders], 0 )
+
+-- KPI 6: Total Units Sold
+Total Units Sold =
+SUM ( fact_sales[quantity] )
+
+-- KPI 7: Average Discount %
+Avg Discount % =
+AVERAGE ( fact_sales[discount_rate] )
+
+-- KPI 8: Prior Month Sales & MoM Sales Growth %
+Prior Month Sales =
+CALCULATE (
+    [Total Sales],
+    PREVIOUSMONTH ( dim_date[full_date] )
+)
+
+MoM Sales Growth % =
+DIVIDE ( [Total Sales] - [Prior Month Sales], [Prior Month Sales], BLANK () )
+
+-- YTD Cumulative Sales
+YTD Sales =
+TOTALYTD ( [Total Sales], dim_date[full_date] )
+
+-- Dynamic Product Rank (for Top 10 Products visual)
+Product Sales Rank =
+RANKX (
+    ALLSELECTED ( dim_product[product_name] ),
+    [Total Sales],
+    ,
+    DESC,
+    DENSE
+)
+
+-- % Contribution to All Selected Regions
+Region Sales Share % =
+DIVIDE (
+    [Total Sales],
+    CALCULATE ( [Total Sales], ALLSELECTED ( dim_geography[region] ) ),
+    0
+)

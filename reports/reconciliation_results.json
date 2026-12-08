@@ -1,0 +1,757 @@
+{
+  "all_checks_passed": true,
+  "tolerance_pct": 0.1,
+  "checks": {
+    "row_conservation_raw_to_cleaned": true,
+    "row_count_csv_vs_sql": true,
+    "row_count_csv_vs_powerbi": true,
+    "sales_within_0_1_pct_sql": true,
+    "sales_within_0_1_pct_powerbi": true,
+    "top10_products_exact_match": true,
+    "monthly_trend_exact_match": true,
+    "region_slicer_reconciled": true
+  },
+  "variances": {
+    "sql_vs_csv_abs": 0.0,
+    "sql_vs_csv_pct": 0.0,
+    "pbi_vs_csv_abs": 0.0,
+    "pbi_vs_csv_pct": 0.0
+  },
+  "csv_metrics": {
+    "row_count": 5000,
+    "total_sales": 4069385.9,
+    "total_profit": 883971.04,
+    "profit_margin_pct": 21.72,
+    "total_orders": 5000,
+    "aov": 813.88,
+    "total_units": 10839,
+    "top10_products": [
+      {
+        "product_id": "PROD-010",
+        "product_name": "LG C4 42\" OLED Display",
+        "category": "Electronics",
+        "total_sales": 476542.55,
+        "total_profit": 78879.37,
+        "units": 423
+      },
+      {
+        "product_id": "PROD-005",
+        "product_name": "Apple MacBook Air M3 13\"",
+        "category": "Electronics",
+        "total_sales": 467954.2,
+        "total_profit": 70327.58,
+        "units": 459
+      },
+      {
+        "product_id": "PROD-011",
+        "product_name": "Herman Miller Aeron Chair",
+        "category": "Furniture",
+        "total_sales": 439976.25,
+        "total_profit": 93404.6,
+        "units": 364
+      },
+      {
+        "product_id": "PROD-006",
+        "product_name": "Samsung Galaxy Tab S9",
+        "category": "Electronics",
+        "total_sales": 301183.05,
+        "total_profit": 56236.24,
+        "units": 400
+      },
+      {
+        "product_id": "PROD-003",
+        "product_name": "Dell UltraSharp 27 4K Monitor",
+        "category": "Electronics",
+        "total_sales": 242022.0,
+        "total_profit": 47493.04,
+        "units": 444
+      },
+      {
+        "product_id": "PROD-016",
+        "product_name": "Steelcase Leap Ergonomic Chair",
+        "category": "Furniture",
+        "total_sales": 239994.0,
+        "total_profit": 47486.1,
+        "units": 262
+      },
+      {
+        "product_id": "PROD-017",
+        "product_name": "Uplift V2 Bamboo Desk",
+        "category": "Furniture",
+        "total_sales": 212356.2,
+        "total_profit": 45589.72,
+        "units": 324
+      },
+      {
+        "product_id": "PROD-012",
+        "product_name": "Secretlab TITAN Evo Chair",
+        "category": "Furniture",
+        "total_sales": 198298.8,
+        "total_profit": 48576.22,
+        "units": 385
+      },
+      {
+        "product_id": "PROD-002",
+        "product_name": "Sony WH-1000XM5 Headphones",
+        "category": "Electronics",
+        "total_sales": 168876.75,
+        "total_profit": 39245.49,
+        "units": 454
+      },
+      {
+        "product_id": "PROD-013",
+        "product_name": "FlexiSpot E7 Standing Desk",
+        "category": "Furniture",
+        "total_sales": 166141.15,
+        "total_profit": 36779.66,
+        "units": 373
+      }
+    ],
+    "monthly_trend": [
+      {
+        "year_month": "2024-01",
+        "total_sales": 179170.62,
+        "total_profit": 37440.79,
+        "orders": 210,
+        "mom_growth_pct": NaN
+      },
+      {
+        "year_month": "2024-02",
+        "total_sales": 151137.87,
+        "total_profit": 33798.57,
+        "orders": 192,
+        "mom_growth_pct": -15.65
+      },
+      {
+        "year_month": "2024-03",
+        "total_sales": 174869.4,
+        "total_profit": 37470.77,
+        "orders": 199,
+        "mom_growth_pct": 15.7
+      },
+      {
+        "year_month": "2024-04",
+        "total_sales": 150485.59,
+        "total_profit": 32949.5,
+        "orders": 201,
+        "mom_growth_pct": -13.94
+      },
+      {
+        "year_month": "2024-05",
+        "total_sales": 161541.8,
+        "total_profit": 35730.82,
+        "orders": 204,
+        "mom_growth_pct": 7.35
+      },
+      {
+        "year_month": "2024-06",
+        "total_sales": 178676.07,
+        "total_profit": 36102.42,
+        "orders": 188,
+        "mom_growth_pct": 10.61
+      },
+      {
+        "year_month": "2024-07",
+        "total_sales": 133500.14,
+        "total_profit": 29934.04,
+        "orders": 179,
+        "mom_growth_pct": -25.28
+      },
+      {
+        "year_month": "2024-08",
+        "total_sales": 129838.12,
+        "total_profit": 29056.97,
+        "orders": 187,
+        "mom_growth_pct": -2.74
+      },
+      {
+        "year_month": "2024-09",
+        "total_sales": 159802.27,
+        "total_profit": 34712.89,
+        "orders": 187,
+        "mom_growth_pct": 23.08
+      },
+      {
+        "year_month": "2024-10",
+        "total_sales": 151371.97,
+        "total_profit": 33219.33,
+        "orders": 220,
+        "mom_growth_pct": -5.28
+      },
+      {
+        "year_month": "2024-11",
+        "total_sales": 214359.6,
+        "total_profit": 48058.23,
+        "orders": 267,
+        "mom_growth_pct": 41.61
+      },
+      {
+        "year_month": "2024-12",
+        "total_sales": 207748.64,
+        "total_profit": 44945.05,
+        "orders": 257,
+        "mom_growth_pct": -3.08
+      },
+      {
+        "year_month": "2025-01",
+        "total_sales": 167822.75,
+        "total_profit": 37551.38,
+        "orders": 187,
+        "mom_growth_pct": -19.22
+      },
+      {
+        "year_month": "2025-02",
+        "total_sales": 140952.0,
+        "total_profit": 31807.0,
+        "orders": 180,
+        "mom_growth_pct": -16.01
+      },
+      {
+        "year_month": "2025-03",
+        "total_sales": 180562.79,
+        "total_profit": 40377.26,
+        "orders": 228,
+        "mom_growth_pct": 28.1
+      },
+      {
+        "year_month": "2025-04",
+        "total_sales": 178607.2,
+        "total_profit": 37955.31,
+        "orders": 206,
+        "mom_growth_pct": -1.08
+      },
+      {
+        "year_month": "2025-05",
+        "total_sales": 156577.24,
+        "total_profit": 34281.55,
+        "orders": 184,
+        "mom_growth_pct": -12.33
+      },
+      {
+        "year_month": "2025-06",
+        "total_sales": 145943.92,
+        "total_profit": 30484.1,
+        "orders": 177,
+        "mom_growth_pct": -6.79
+      },
+      {
+        "year_month": "2025-07",
+        "total_sales": 179070.72,
+        "total_profit": 38004.16,
+        "orders": 204,
+        "mom_growth_pct": 22.7
+      },
+      {
+        "year_month": "2025-08",
+        "total_sales": 157582.9,
+        "total_profit": 33671.83,
+        "orders": 183,
+        "mom_growth_pct": -12.0
+      },
+      {
+        "year_month": "2025-09",
+        "total_sales": 172133.07,
+        "total_profit": 36048.22,
+        "orders": 194,
+        "mom_growth_pct": 9.23
+      },
+      {
+        "year_month": "2025-10",
+        "total_sales": 157988.29,
+        "total_profit": 34955.96,
+        "orders": 212,
+        "mom_growth_pct": -8.22
+      },
+      {
+        "year_month": "2025-11",
+        "total_sales": 214437.4,
+        "total_profit": 46394.2,
+        "orders": 268,
+        "mom_growth_pct": 35.73
+      },
+      {
+        "year_month": "2025-12",
+        "total_sales": 225205.53,
+        "total_profit": 49020.69,
+        "orders": 286,
+        "mom_growth_pct": 5.02
+      }
+    ],
+    "regional_summary": [
+      {
+        "region": "East",
+        "total_sales": 1279008.4,
+        "total_profit": 276348.49,
+        "orders": 1544,
+        "units": 3363,
+        "profit_margin_pct": 21.61
+      },
+      {
+        "region": "West",
+        "total_sales": 1144868.09,
+        "total_profit": 250400.7,
+        "orders": 1409,
+        "units": 3048,
+        "profit_margin_pct": 21.87
+      },
+      {
+        "region": "South",
+        "total_sales": 1002236.41,
+        "total_profit": 216842.9,
+        "orders": 1191,
+        "units": 2616,
+        "profit_margin_pct": 21.64
+      },
+      {
+        "region": "North",
+        "total_sales": 643273.0,
+        "total_profit": 140378.95,
+        "orders": 856,
+        "units": 1812,
+        "profit_margin_pct": 21.82
+      }
+    ],
+    "channel_summary": [
+      {
+        "channel_name": "E-Commerce",
+        "total_sales": 2148998.76,
+        "total_profit": 467733.92,
+        "orders": 2554,
+        "sales_share_pct": 52.81
+      },
+      {
+        "channel_name": "Retail Store",
+        "total_sales": 1317017.13,
+        "total_profit": 286114.26,
+        "orders": 1677,
+        "sales_share_pct": 32.36
+      },
+      {
+        "channel_name": "Mobile App",
+        "total_sales": 603370.01,
+        "total_profit": 130122.86,
+        "orders": 769,
+        "sales_share_pct": 14.83
+      }
+    ],
+    "category_summary": [
+      {
+        "category": "Electronics",
+        "total_sales": 2035139.75,
+        "total_profit": 393480.74,
+        "units": 4431,
+        "profit_margin_pct": 19.33
+      },
+      {
+        "category": "Furniture",
+        "total_sales": 1507084.8,
+        "total_profit": 337357.5,
+        "units": 2658,
+        "profit_margin_pct": 22.38
+      },
+      {
+        "category": "Office Supplies",
+        "total_sales": 291441.65,
+        "total_profit": 72795.45,
+        "units": 2193,
+        "profit_margin_pct": 24.98
+      },
+      {
+        "category": "Apparel",
+        "total_sales": 235719.7,
+        "total_profit": 80337.35,
+        "units": 1557,
+        "profit_margin_pct": 34.08
+      }
+    ]
+  },
+  "sql_metrics": {
+    "row_count": 5000,
+    "total_sales": 4069385.9,
+    "total_profit": 883971.04,
+    "total_orders": 5000,
+    "total_units": 10839,
+    "top10_products": [
+      {
+        "product_id": "PROD-010",
+        "product_name": "LG C4 42\" OLED Display",
+        "category": "Electronics",
+        "total_sales": 476542.55,
+        "total_profit": 78879.37,
+        "units": 423,
+        "sales_rank": 1
+      },
+      {
+        "product_id": "PROD-005",
+        "product_name": "Apple MacBook Air M3 13\"",
+        "category": "Electronics",
+        "total_sales": 467954.2,
+        "total_profit": 70327.58,
+        "units": 459,
+        "sales_rank": 2
+      },
+      {
+        "product_id": "PROD-011",
+        "product_name": "Herman Miller Aeron Chair",
+        "category": "Furniture",
+        "total_sales": 439976.25,
+        "total_profit": 93404.6,
+        "units": 364,
+        "sales_rank": 3
+      },
+      {
+        "product_id": "PROD-006",
+        "product_name": "Samsung Galaxy Tab S9",
+        "category": "Electronics",
+        "total_sales": 301183.05,
+        "total_profit": 56236.24,
+        "units": 400,
+        "sales_rank": 4
+      },
+      {
+        "product_id": "PROD-003",
+        "product_name": "Dell UltraSharp 27 4K Monitor",
+        "category": "Electronics",
+        "total_sales": 242022.0,
+        "total_profit": 47493.04,
+        "units": 444,
+        "sales_rank": 5
+      },
+      {
+        "product_id": "PROD-016",
+        "product_name": "Steelcase Leap Ergonomic Chair",
+        "category": "Furniture",
+        "total_sales": 239994.0,
+        "total_profit": 47486.1,
+        "units": 262,
+        "sales_rank": 6
+      },
+      {
+        "product_id": "PROD-017",
+        "product_name": "Uplift V2 Bamboo Desk",
+        "category": "Furniture",
+        "total_sales": 212356.2,
+        "total_profit": 45589.72,
+        "units": 324,
+        "sales_rank": 7
+      },
+      {
+        "product_id": "PROD-012",
+        "product_name": "Secretlab TITAN Evo Chair",
+        "category": "Furniture",
+        "total_sales": 198298.8,
+        "total_profit": 48576.22,
+        "units": 385,
+        "sales_rank": 8
+      },
+      {
+        "product_id": "PROD-002",
+        "product_name": "Sony WH-1000XM5 Headphones",
+        "category": "Electronics",
+        "total_sales": 168876.75,
+        "total_profit": 39245.49,
+        "units": 454,
+        "sales_rank": 9
+      },
+      {
+        "product_id": "PROD-013",
+        "product_name": "FlexiSpot E7 Standing Desk",
+        "category": "Furniture",
+        "total_sales": 166141.15,
+        "total_profit": 36779.66,
+        "units": 373,
+        "sales_rank": 10
+      }
+    ],
+    "monthly_trend": [
+      {
+        "year_month": "2024-01",
+        "total_sales": 179170.62,
+        "total_profit": 37440.79,
+        "orders": 210,
+        "mom_growth_pct": null
+      },
+      {
+        "year_month": "2024-02",
+        "total_sales": 151137.87,
+        "total_profit": 33798.57,
+        "orders": 192,
+        "mom_growth_pct": -15.65
+      },
+      {
+        "year_month": "2024-03",
+        "total_sales": 174869.4,
+        "total_profit": 37470.77,
+        "orders": 199,
+        "mom_growth_pct": 15.7
+      },
+      {
+        "year_month": "2024-04",
+        "total_sales": 150485.59,
+        "total_profit": 32949.5,
+        "orders": 201,
+        "mom_growth_pct": -13.94
+      },
+      {
+        "year_month": "2024-05",
+        "total_sales": 161541.8,
+        "total_profit": 35730.82,
+        "orders": 204,
+        "mom_growth_pct": 7.35
+      },
+      {
+        "year_month": "2024-06",
+        "total_sales": 178676.07,
+        "total_profit": 36102.42,
+        "orders": 188,
+        "mom_growth_pct": 10.61
+      },
+      {
+        "year_month": "2024-07",
+        "total_sales": 133500.14,
+        "total_profit": 29934.04,
+        "orders": 179,
+        "mom_growth_pct": -25.28
+      },
+      {
+        "year_month": "2024-08",
+        "total_sales": 129838.12,
+        "total_profit": 29056.97,
+        "orders": 187,
+        "mom_growth_pct": -2.74
+      },
+      {
+        "year_month": "2024-09",
+        "total_sales": 159802.27,
+        "total_profit": 34712.89,
+        "orders": 187,
+        "mom_growth_pct": 23.08
+      },
+      {
+        "year_month": "2024-10",
+        "total_sales": 151371.97,
+        "total_profit": 33219.33,
+        "orders": 220,
+        "mom_growth_pct": -5.28
+      },
+      {
+        "year_month": "2024-11",
+        "total_sales": 214359.6,
+        "total_profit": 48058.23,
+        "orders": 267,
+        "mom_growth_pct": 41.61
+      },
+      {
+        "year_month": "2024-12",
+        "total_sales": 207748.64,
+        "total_profit": 44945.05,
+        "orders": 257,
+        "mom_growth_pct": -3.08
+      },
+      {
+        "year_month": "2025-01",
+        "total_sales": 167822.75,
+        "total_profit": 37551.38,
+        "orders": 187,
+        "mom_growth_pct": -19.22
+      },
+      {
+        "year_month": "2025-02",
+        "total_sales": 140952.0,
+        "total_profit": 31807.0,
+        "orders": 180,
+        "mom_growth_pct": -16.01
+      },
+      {
+        "year_month": "2025-03",
+        "total_sales": 180562.79,
+        "total_profit": 40377.26,
+        "orders": 228,
+        "mom_growth_pct": 28.1
+      },
+      {
+        "year_month": "2025-04",
+        "total_sales": 178607.2,
+        "total_profit": 37955.31,
+        "orders": 206,
+        "mom_growth_pct": -1.08
+      },
+      {
+        "year_month": "2025-05",
+        "total_sales": 156577.24,
+        "total_profit": 34281.55,
+        "orders": 184,
+        "mom_growth_pct": -12.33
+      },
+      {
+        "year_month": "2025-06",
+        "total_sales": 145943.92,
+        "total_profit": 30484.1,
+        "orders": 177,
+        "mom_growth_pct": -6.79
+      },
+      {
+        "year_month": "2025-07",
+        "total_sales": 179070.72,
+        "total_profit": 38004.16,
+        "orders": 204,
+        "mom_growth_pct": 22.7
+      },
+      {
+        "year_month": "2025-08",
+        "total_sales": 157582.9,
+        "total_profit": 33671.83,
+        "orders": 183,
+        "mom_growth_pct": -12.0
+      },
+      {
+        "year_month": "2025-09",
+        "total_sales": 172133.07,
+        "total_profit": 36048.22,
+        "orders": 194,
+        "mom_growth_pct": 9.23
+      },
+      {
+        "year_month": "2025-10",
+        "total_sales": 157988.29,
+        "total_profit": 34955.96,
+        "orders": 212,
+        "mom_growth_pct": -8.22
+      },
+      {
+        "year_month": "2025-11",
+        "total_sales": 214437.4,
+        "total_profit": 46394.2,
+        "orders": 268,
+        "mom_growth_pct": 35.73
+      },
+      {
+        "year_month": "2025-12",
+        "total_sales": 225205.53,
+        "total_profit": 49020.69,
+        "orders": 286,
+        "mom_growth_pct": 5.02
+      }
+    ],
+    "regional_summary": [
+      {
+        "region": "East",
+        "total_sales": 1279008.4,
+        "total_profit": 276348.49,
+        "orders": 1544,
+        "units": 3363
+      },
+      {
+        "region": "West",
+        "total_sales": 1144868.09,
+        "total_profit": 250400.7,
+        "orders": 1409,
+        "units": 3048
+      },
+      {
+        "region": "South",
+        "total_sales": 1002236.41,
+        "total_profit": 216842.9,
+        "orders": 1191,
+        "units": 2616
+      },
+      {
+        "region": "North",
+        "total_sales": 643273.0,
+        "total_profit": 140378.95,
+        "orders": 856,
+        "units": 1812
+      }
+    ]
+  },
+  "powerbi_semantic_metrics": {
+    "row_count": 5000,
+    "total_sales": 4069385.9,
+    "total_profit": 883971.04,
+    "region_slicer_sum_sales": 4069385.9,
+    "region_slicer_sum_rows": 5000,
+    "region_slices": {
+      "East": {
+        "row_count": 1544,
+        "total_sales": 1279008.4,
+        "total_profit": 276348.49,
+        "total_orders": 1544,
+        "top3_products": [
+          {
+            "product_name": "Herman Miller Aeron Chair",
+            "sales": 146335.0
+          },
+          {
+            "product_name": "LG C4 42\" OLED Display",
+            "sales": 143580.25
+          },
+          {
+            "product_name": "Apple MacBook Air M3 13\"",
+            "sales": 140287.35
+          }
+        ]
+      },
+      "North": {
+        "row_count": 856,
+        "total_sales": 643273.0,
+        "total_profit": 140378.95,
+        "total_orders": 856,
+        "top3_products": [
+          {
+            "product_name": "Apple MacBook Air M3 13\"",
+            "sales": 84513.1
+          },
+          {
+            "product_name": "Herman Miller Aeron Chair",
+            "sales": 74980.5
+          },
+          {
+            "product_name": "Dell UltraSharp 27 4K Monitor",
+            "sales": 46059.45
+          }
+        ]
+      },
+      "South": {
+        "row_count": 1191,
+        "total_sales": 1002236.41,
+        "total_profit": 216842.9,
+        "total_orders": 1191,
+        "top3_products": [
+          {
+            "product_name": "Apple MacBook Air M3 13\"",
+            "sales": 120230.6
+          },
+          {
+            "product_name": "LG C4 42\" OLED Display",
+            "sales": 113245.55
+          },
+          {
+            "product_name": "Herman Miller Aeron Chair",
+            "sales": 110722.5
+          }
+        ]
+      },
+      "West": {
+        "row_count": 1409,
+        "total_sales": 1144868.09,
+        "total_profit": 250400.7,
+        "total_orders": 1409,
+        "top3_products": [
+          {
+            "product_name": "LG C4 42\" OLED Display",
+            "sales": 176312.95
+          },
+          {
+            "product_name": "Apple MacBook Air M3 13\"",
+            "sales": 122923.15
+          },
+          {
+            "product_name": "Herman Miller Aeron Chair",
+            "sales": 107938.25
+          }
+        ]
+      }
+    }
+  },
+  "oracle_external_export": null
+}

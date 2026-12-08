@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.log
+
+# Power BI / Oracle local secrets or temp files
+*.pbix.tmp
+.env
+oracle_wallet/

@@ -1,0 +1,88 @@
+table dim_date
+	lineageTag: 10000002-0000-0000-0000-000000000001
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isKey
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column full_date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: full_date
+
+	column year_num
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: year_num
+
+	column quarter_num
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: quarter_num
+
+	column year_quarter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: year_quarter
+
+	column month_num
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: month_num
+
+	column month_name
+		dataType: string
+		sortByColumn: month_num
+		summarizeBy: none
+		sourceColumn: month_name
+
+	column month_short
+		dataType: string
+		sortByColumn: month_num
+		summarizeBy: none
+		sourceColumn: month_short
+
+	column year_month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column day_of_month
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+	column day_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: day_name
+
+	column is_weekend
+		dataType: string
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	hierarchy 'Calendar Hierarchy'
+		level Year
+			column: year_num
+		level Quarter
+			column: year_quarter
+		level Month
+			column: year_month
+		level Date
+			column: full_date
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Vikhyat Mathur\.gemini\antigravity\scratch\sales-performance-dashboard\data\cleaned\dim_date.csv"),[Delimiter=",", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"date_key", Int64.Type}, {"full_date", type date}, {"year_num", Int64.Type}, {"quarter_num", Int64.Type}, {"year_quarter", type text}, {"month_num", Int64.Type}, {"month_name", type text}, {"month_short", type text}, {"year_month", type text}, {"day_of_month", Int64.Type}, {"day_name", type text}, {"is_weekend", type text}})
+				in
+				    #"Changed Type"

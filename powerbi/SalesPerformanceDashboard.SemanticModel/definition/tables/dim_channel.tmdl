@@ -1,0 +1,28 @@
+table dim_channel
+	lineageTag: 10000005-0000-0000-0000-000000000001
+
+	column channel_key
+		dataType: int64
+		isKey
+		summarizeBy: none
+		sourceColumn: channel_key
+
+	column channel_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: channel_name
+
+	column channel_group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: channel_group
+
+	partition dim_channel = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Vikhyat Mathur\.gemini\antigravity\scratch\sales-performance-dashboard\data\cleaned\dim_channel.csv"),[Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"channel_key", Int64.Type}, {"channel_name", type text}, {"channel_group", type text}})
+				in
+				    #"Changed Type"

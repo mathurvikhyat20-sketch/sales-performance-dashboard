@@ -1,0 +1,24 @@
+{
+  "name": "RetailCorporateTheme",
+  "dataColors": [
+    "#0F4C81",
+    "#1B998B",
+    "#E86A33",
+    "#F4B942",
+    "#6B5B95",
+    "#4A90E2",
+    "#2E8B57",
+    "#8D99AE"
+  ],
+  "background": "#F5F7FA",
+  "foreground": "#1E293B",
+  "tableAccent": "#0F4C81",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#E2E8F0" } }, "radius": 8 }]
+      }
+    }
+  }
+}
