@@ -1,7 +1,7 @@
 -- ============================================================================
 -- dax_measures.dax
 -- Power BI Semantic Model Measures for Sales Performance Dashboard
--- Satisfies >= 5 KPIs (8 defined) + Drill-down & Time Intelligence
+-- Satisfies >= 5 KPIs (11 measures defined) + Drill-down & Time Intelligence
 -- ============================================================================
 
 -- KPI 1: Total Sales
@@ -16,9 +16,9 @@ SUM ( fact_sales[profit_amount] )
 Profit Margin % =
 DIVIDE ( [Total Profit], [Total Sales], 0 )
 
--- KPI 4: Total Distinct Orders
+-- KPI 4: Total Distinct Transactions
 Total Orders =
-DISTINCTCOUNT ( fact_sales[order_id] )
+DISTINCTCOUNT ( fact_sales[transaction_id] )
 
 -- KPI 5: Average Order Value (AOV)
 Average Order Value =
@@ -32,7 +32,15 @@ SUM ( fact_sales[quantity] )
 Avg Discount % =
 AVERAGE ( fact_sales[discount_rate] )
 
--- KPI 8: Prior Month Sales & MoM Sales Growth %
+-- KPI 8: Return Rate %
+Return Rate % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( fact_sales ), fact_sales[is_returned] = "Y" ),
+    COUNTROWS ( fact_sales ),
+    0
+)
+
+-- KPI 9: Prior Month Sales & MoM Sales Growth %
 Prior Month Sales =
 CALCULATE (
     [Total Sales],

@@ -4,9 +4,9 @@
 
 ```mermaid
 flowchart LR
-    RAW["Kaggle Retail Sales CSV<br/>(data/raw/retail_sales_raw.csv)"] --> PY["Python pandas Pipeline<br/>(src/clean_sales_data.py)"]
+    RAW["Retail Customer Sales CSV<br/>(data/raw/retail_customer_sales_dataset.csv)"] --> PY["Python pandas Pipeline<br/>(src/clean_sales_data.py)"]
     PY --> CLEAN["Cleaned Star-Schema CSVs<br/>(fact_sales + dim_* tables)"]
-    PY --> QUAR["Quarantine & Audit Logs<br/>(duplicates, errors, DQ report)"]
+    PY --> QUAR["Quarantine & Remediation Logs<br/>(duplicates, errors, remediated anomalies)"]
     CLEAN --> LOAD["Oracle SQL*Loader / Python Loader<br/>(sql/load/)"]
     LOAD --> ORA["Oracle Database Star Schema<br/>(DIM_DATE, DIM_CUSTOMER, DIM_PRODUCT,<br/>DIM_GEOGRAPHY, DIM_CHANNEL, FACT_SALES)"]
     ORA --> VIEWS["Oracle Analytical Views & Queries<br/>(GROUP BY, RANK, LAG, ROLLUP)"]
@@ -20,15 +20,15 @@ flowchart LR
 
 ## 2. Star Schema ER Diagram
 
-The warehouse model follows a **Kimball Star Schema** centered on `FACT_SALES` at the **order line-item** grain (`1 row = 1 Product within 1 Order`), surrounded by five conformed dimensions.
+The warehouse model follows a **Kimball Star Schema** centered on `FACT_SALES` at the **transaction** grain (`1 row = 1 unique Transaction_ID`), surrounded by five conformed dimensions.
 
 ```mermaid
 erDiagram
     FACT_SALES {
         NUMBER sales_key PK
-        VARCHAR2 order_id
+        VARCHAR2 transaction_id UK
         NUMBER date_key FK
-        NUMBER ship_date_key FK
+        NUMBER delivery_date_key FK
         NUMBER customer_key FK
         NUMBER product_key FK
         NUMBER geography_key FK
@@ -37,7 +37,11 @@ erDiagram
         NUMBER quantity
         NUMBER discount_rate
         NUMBER sales_amount
+        NUMBER cost_amount
         NUMBER profit_amount
+        NUMBER customer_rating
+        VARCHAR2 satisfaction_level
+        CHAR is_returned
     }
 
     DIM_DATE {
@@ -57,8 +61,10 @@ erDiagram
     DIM_CUSTOMER {
         NUMBER customer_key PK
         VARCHAR2 customer_id UK
-        VARCHAR2 customer_name
-        VARCHAR2 segment
+        VARCHAR2 gender
+        NUMBER age
+        VARCHAR2 age_group
+        NUMBER income
     }
 
     DIM_PRODUCT {
@@ -66,8 +72,7 @@ erDiagram
         VARCHAR2 product_id UK
         VARCHAR2 product_name
         VARCHAR2 category
-        VARCHAR2 sub_category
-        NUMBER list_unit_price
+        NUMBER avg_unit_price
     }
 
     DIM_GEOGRAPHY {
@@ -80,8 +85,9 @@ erDiagram
 
     DIM_CHANNEL {
         NUMBER channel_key PK
-        VARCHAR2 channel_name UK
-        VARCHAR2 channel_group
+        VARCHAR2 delivery_mode
+        VARCHAR2 payment_method
+        VARCHAR2 customer_segment
     }
 
     DIM_DATE ||--o{ FACT_SALES : "date_key (Order Date)"
@@ -97,14 +103,9 @@ erDiagram
 
 | Table | Role | Grain | Natural / Business Key | Surrogate Key | Drill-Down Hierarchy (Power BI) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`FACT_SALES`** | Fact | 1 row per Order Line (`Order_ID` + `Product_ID`) | `(order_id, product_id)` | `sales_key` (`IDENTITY`) | N/A (measures: `sales_amount`, `profit_amount`, `quantity`) |
-| **`DIM_DATE`** | Dimension | 1 row per calendar day | `full_date` (`YYYY-MM-DD`) | `date_key` (`YYYYMMDD` integer) | `Year` → `Quarter` → `Month` → `Date` |
-| **`DIM_PRODUCT`** | Dimension | 1 row per SKU | `product_id` | `product_key` | `Category` → `Sub-Category` → `Product Name` |
-| **`DIM_GEOGRAPHY`** | Dimension | 1 row per unique Country/Region/State/City | `(country, region, state, city)` | `geography_key` | `Region` → `State` → `City` |
-| **`DIM_CUSTOMER`** | Dimension | 1 row per Customer (includes `CUST-UNKNOWN`) | `customer_id` | `customer_key` | `Segment` → `Customer Name` |
-| **`DIM_CHANNEL`** | Dimension | 1 row per Sales Channel | `channel_name` | `channel_key` | `Channel Group` → `Channel Name` |
-
-### Why Star Schema over Single Flat Table?
-1. **Eliminates Redundancy:** Product attributes (`Category`, `Sub_Category`), Geography (`Region`, `State`, `City`), and Customer attributes are stored once per entity rather than repeated across thousands of fact rows.
-2. **Consistent Slicer Behavior:** Single-direction `1:Many` relationships from dimensions to `FACT_SALES` prevent ambiguous filter propagation in Power BI and simplify `Region`, `Category`, `Sales Channel`, and `Date` slicing.
-3. **Predictable `DIM_DATE` Time Intelligence:** A dedicated contiguous calendar dimension enables accurate MoM/YoY DAX measures and SQL `LAG()` window comparisons without missing-date gaps.
+| **`FACT_SALES`** | Fact | 1 row per unique Transaction | `transaction_id` | `sales_key` | Measures: `sales_amount`, `cost_amount`, `profit_amount`, `quantity` |
+| **`DIM_DATE`** | Dimension | 1 row per calendar day | `full_date` (`YYYY-MM-DD`) | `date_key` (`YYYYMMDD`) | `Year` → `Quarter` → `Month` → `Date` |
+| **`DIM_PRODUCT`** | Dimension | 1 row per Product | `product_id` | `product_key` | `Category` → `Product Name` |
+| **`DIM_GEOGRAPHY`** | Dimension | 1 row per City | `(country, region, state, city)` | `geography_key` | `Region` → `State` → `City` |
+| **`DIM_CUSTOMER`** | Dimension | 1 row per Customer | `customer_id` | `customer_key` | `Age Group` / `Gender` |
+| **`DIM_CHANNEL`** | Dimension | 1 row per Segment × Delivery × Payment | `(delivery_mode, payment_method, customer_segment)` | `channel_key` | `Customer Segment` / `Delivery Mode` / `Payment Method` |

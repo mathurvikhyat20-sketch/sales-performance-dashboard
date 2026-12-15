@@ -7,22 +7,27 @@ table dim_channel
 		summarizeBy: none
 		sourceColumn: channel_key
 
-	column channel_name
+	column delivery_mode
 		dataType: string
 		summarizeBy: none
-		sourceColumn: channel_name
+		sourceColumn: delivery_mode
 
-	column channel_group
+	column payment_method
 		dataType: string
 		summarizeBy: none
-		sourceColumn: channel_group
+		sourceColumn: payment_method
+
+	column customer_segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_segment
 
 	partition dim_channel = m
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\Users\Vikhyat Mathur\.gemini\antigravity\scratch\sales-performance-dashboard\data\cleaned\dim_channel.csv"),[Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Source = Csv.Document(File.Contents("C:\Users\Vikhyat Mathur\.gemini\antigravity\scratch\sales-performance-dashboard\data\cleaned\dim_channel.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
 				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"channel_key", Int64.Type}, {"channel_name", type text}, {"channel_group", type text}})
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"channel_key", Int64.Type}, {"delivery_mode", type text}, {"payment_method", type text}, {"customer_segment", type text}})
 				in
 				    #"Changed Type"

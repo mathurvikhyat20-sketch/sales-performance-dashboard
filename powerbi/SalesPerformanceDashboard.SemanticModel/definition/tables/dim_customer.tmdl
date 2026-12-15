@@ -12,22 +12,32 @@ table dim_customer
 		summarizeBy: none
 		sourceColumn: customer_id
 
-	column customer_name
+	column gender
 		dataType: string
 		summarizeBy: none
-		sourceColumn: customer_name
+		sourceColumn: gender
 
-	column segment
+	column age
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: age
+
+	column age_group
 		dataType: string
 		summarizeBy: none
-		sourceColumn: segment
+		sourceColumn: age_group
+
+	column income
+		dataType: double
+		summarizeBy: none
+		sourceColumn: income
 
 	partition dim_customer = m
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\Users\Vikhyat Mathur\.gemini\antigravity\scratch\sales-performance-dashboard\data\cleaned\dim_customer.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Source = Csv.Document(File.Contents("C:\Users\Vikhyat Mathur\.gemini\antigravity\scratch\sales-performance-dashboard\data\cleaned\dim_customer.csv"),[Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
 				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"customer_key", Int64.Type}, {"customer_id", type text}, {"customer_name", type text}, {"segment", type text}})
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"customer_key", Int64.Type}, {"customer_id", type text}, {"gender", type text}, {"age", Int64.Type}, {"age_group", type text}, {"income", type number}})
 				in
 				    #"Changed Type"

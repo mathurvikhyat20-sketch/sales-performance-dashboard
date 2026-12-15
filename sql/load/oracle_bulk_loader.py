@@ -28,12 +28,12 @@ TABLE_LOAD_ORDER: list[tuple[str, str, list[str]]] = [
     (
         "dim_customer",
         "dim_customer.csv",
-        ["customer_key", "customer_id", "customer_name", "segment"],
+        ["customer_key", "customer_id", "gender", "age", "age_group", "income"],
     ),
     (
         "dim_product",
         "dim_product.csv",
-        ["product_key", "product_id", "product_name", "category", "sub_category", "list_unit_price"],
+        ["product_key", "product_id", "product_name", "category", "avg_unit_price"],
     ),
     (
         "dim_geography",
@@ -43,15 +43,17 @@ TABLE_LOAD_ORDER: list[tuple[str, str, list[str]]] = [
     (
         "dim_channel",
         "dim_channel.csv",
-        ["channel_key", "channel_name", "channel_group"],
+        ["channel_key", "delivery_mode", "payment_method", "customer_segment"],
     ),
     (
         "fact_sales",
         "fact_sales.csv",
         [
-            "sales_key", "order_id", "date_key", "ship_date_key", "customer_key",
-            "product_key", "geography_key", "channel_key", "unit_price",
-            "quantity", "discount_rate", "sales_amount", "profit_amount",
+            "sales_key", "transaction_id", "date_key", "delivery_date_key",
+            "customer_key", "product_key", "geography_key", "channel_key",
+            "unit_price", "quantity", "discount_rate", "sales_amount",
+            "cost_amount", "profit_amount", "customer_rating",
+            "satisfaction_level", "is_returned",
         ],
     ),
 ]
@@ -68,7 +70,6 @@ def load_to_oracle(cleaned_dir: Path, dsn: str, user: str, password: str) -> Non
     with oracledb.connect(user=user, password=password, dsn=dsn) as conn:
         cur = conn.cursor()
 
-        # Clear tables in reverse FK dependency order
         for table, _, _ in reversed(TABLE_LOAD_ORDER):
             cur.execute(f"DELETE FROM {table}")
 
@@ -90,7 +91,6 @@ def load_to_oracle(cleaned_dir: Path, dsn: str, user: str, password: str) -> Non
             cur.executemany(sql, rows, batcherrors=False)
             print(f"Loaded {len(rows):,} rows into {table.upper()}")
 
-        # Record reconciliation snapshot in ETL_RECONCILIATION_LOG
         cur.execute(
             """
             INSERT INTO etl_reconciliation_log (source_layer, row_count, total_sales, total_profit, status)

@@ -1,4 +1,46 @@
-channel_key,channel_name,channel_group
-1,E-Commerce,Digital
-2,Mobile App,Digital
-3,Retail Store,Physical
+channel_key,delivery_mode,payment_method,customer_segment
+1,Express,Cash on Delivery,Consumer
+2,Express,Credit Card,Consumer
+3,Express,Debit Card,Consumer
+4,Express,Net Banking,Consumer
+5,Express,UPI,Consumer
+6,Same-Day,Cash on Delivery,Consumer
+7,Same-Day,Credit Card,Consumer
+8,Same-Day,Debit Card,Consumer
+9,Same-Day,Net Banking,Consumer
+10,Same-Day,UPI,Consumer
+11,Standard,Cash on Delivery,Consumer
+12,Standard,Credit Card,Consumer
+13,Standard,Debit Card,Consumer
+14,Standard,Net Banking,Consumer
+15,Standard,UPI,Consumer
+16,Express,Cash on Delivery,Corporate
+17,Express,Credit Card,Corporate
+18,Express,Debit Card,Corporate
+19,Express,Net Banking,Corporate
+20,Express,UPI,Corporate
+21,Same-Day,Cash on Delivery,Corporate
+22,Same-Day,Credit Card,Corporate
+23,Same-Day,Debit Card,Corporate
+24,Same-Day,Net Banking,Corporate
+25,Same-Day,UPI,Corporate
+26,Standard,Cash on Delivery,Corporate
+27,Standard,Credit Card,Corporate
+28,Standard,Debit Card,Corporate
+29,Standard,Net Banking,Corporate
+30,Standard,UPI,Corporate
+31,Express,Cash on Delivery,Home Office
+32,Express,Credit Card,Home Office
+33,Express,Debit Card,Home Office
+34,Express,Net Banking,Home Office
+35,Express,UPI,Home Office
+36,Same-Day,Cash on Delivery,Home Office
+37,Same-Day,Credit Card,Home Office
+38,Same-Day,Debit Card,Home Office
+39,Same-Day,Net Banking,Home Office
+40,Same-Day,UPI,Home Office
+41,Standard,Cash on Delivery,Home Office
+42,Standard,Credit Card,Home Office
+43,Standard,Debit Card,Home Office
+44,Standard,Net Banking,Home Office
+45,Standard,UPI,Home Office

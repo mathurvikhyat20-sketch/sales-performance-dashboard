@@ -1,17 +1,49 @@
 geography_key,country,region,state,city
-1,United States,East,Massachusetts,Boston
-2,United States,East,New Jersey,Newark
-3,United States,East,New York,New York
-4,United States,East,Pennsylvania,Philadelphia
-5,United States,North,Illinois,Chicago
-6,United States,North,Michigan,Detroit
-7,United States,North,Minnesota,Minneapolis
-8,United States,North,Ohio,Columbus
-9,United States,South,Florida,Miami
-10,United States,South,Georgia,Atlanta
-11,United States,South,North Carolina,Charlotte
-12,United States,South,Texas,Austin
-13,United States,West,Arizona,Phoenix
-14,United States,West,California,San Francisco
-15,United States,West,Colorado,Denver
-16,United States,West,Washington,Seattle
+1,India,East,Bihar,Bhagalpur
+2,India,East,Bihar,Gaya
+3,India,East,Bihar,Patna
+4,India,East,Jharkhand,Dhanbad
+5,India,East,Jharkhand,Jamshedpur
+6,India,East,Jharkhand,Ranchi
+7,India,East,Odisha,Bhubaneswar
+8,India,East,Odisha,Cuttack
+9,India,East,Odisha,Rourkela
+10,India,East,West Bengal,Durgapur
+11,India,East,West Bengal,Howrah
+12,India,East,West Bengal,Kolkata
+13,India,North,Delhi,Dwarka
+14,India,North,Delhi,New Delhi
+15,India,North,Delhi,Rohini
+16,India,North,Haryana,Faridabad
+17,India,North,Haryana,Gurugram
+18,India,North,Haryana,Panipat
+19,India,North,Punjab,Amritsar
+20,India,North,Punjab,Jalandhar
+21,India,North,Punjab,Ludhiana
+22,India,North,Uttar Pradesh,Kanpur
+23,India,North,Uttar Pradesh,Lucknow
+24,India,North,Uttar Pradesh,Noida
+25,India,South,Andhra Pradesh,Guntur
+26,India,South,Andhra Pradesh,Vijayawada
+27,India,South,Andhra Pradesh,Visakhapatnam
+28,India,South,Karnataka,Bengaluru
+29,India,South,Karnataka,Hubli
+30,India,South,Karnataka,Mysuru
+31,India,South,Kerala,Kochi
+32,India,South,Kerala,Kozhikode
+33,India,South,Kerala,Thiruvananthapuram
+34,India,South,Tamil Nadu,Chennai
+35,India,South,Tamil Nadu,Coimbatore
+36,India,South,Tamil Nadu,Madurai
+37,India,West,Goa,Margao
+38,India,West,Goa,Panaji
+39,India,West,Goa,Vasco da Gama
+40,India,West,Gujarat,Ahmedabad
+41,India,West,Gujarat,Surat
+42,India,West,Gujarat,Vadodara
+43,India,West,Maharashtra,Mumbai
+44,India,West,Maharashtra,Nagpur
+45,India,West,Maharashtra,Pune
+46,India,West,Rajasthan,Jaipur
+47,India,West,Rajasthan,Jodhpur
+48,India,West,Rajasthan,Udaipur

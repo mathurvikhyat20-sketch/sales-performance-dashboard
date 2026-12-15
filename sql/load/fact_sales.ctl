@@ -12,17 +12,21 @@ INTO TABLE fact_sales
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
 TRAILING NULLCOLS
 (
-    sales_key      INTEGER EXTERNAL,
-    order_id       CHAR(32),
-    date_key       INTEGER EXTERNAL,
-    ship_date_key  INTEGER EXTERNAL,
-    customer_key   INTEGER EXTERNAL,
-    product_key    INTEGER EXTERNAL,
-    geography_key  INTEGER EXTERNAL,
-    channel_key    INTEGER EXTERNAL,
-    unit_price     DECIMAL EXTERNAL,
-    quantity       INTEGER EXTERNAL,
-    discount_rate  DECIMAL EXTERNAL,
-    sales_amount   DECIMAL EXTERNAL,
-    profit_amount  DECIMAL EXTERNAL
+    sales_key          INTEGER EXTERNAL,
+    transaction_id     CHAR(32),
+    date_key           INTEGER EXTERNAL,
+    delivery_date_key  INTEGER EXTERNAL,
+    customer_key       INTEGER EXTERNAL,
+    product_key        INTEGER EXTERNAL,
+    geography_key      INTEGER EXTERNAL,
+    channel_key        INTEGER EXTERNAL,
+    unit_price         DECIMAL EXTERNAL,
+    quantity           INTEGER EXTERNAL,
+    discount_rate      DECIMAL EXTERNAL,
+    sales_amount       DECIMAL EXTERNAL,
+    cost_amount        DECIMAL EXTERNAL,
+    profit_amount      DECIMAL EXTERNAL,
+    customer_rating    DECIMAL EXTERNAL,
+    satisfaction_level CHAR(20),
+    is_returned        CHAR(1)
 )

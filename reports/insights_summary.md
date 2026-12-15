@@ -4,41 +4,43 @@
 
 | KPI | Value |
 | :--- | ---: |
-| **Total Sales** | $4,069,385.90 |
-| **Total Profit** | $883,971.04 |
-| **Profit Margin %** | 21.72% |
-| **Total Distinct Orders** | 5,000 |
-| **Average Order Value (AOV)** | $813.88 |
-| **Total Units Sold** | 10,839 |
+| **Total Sales** | INR 76,731,189.27 |
+| **Total Profit** | INR 25,127,882.66 |
+| **Profit Margin %** | 32.75% |
+| **Total Transactions** | 7,000 |
+| **Average Order Value (AOV)** | INR 10,961.60 |
+| **Total Units Sold** | 21,068 |
+| **Product Return Rate** | 12.57% (880 orders) |
 
 ## 2. Key Commercial Findings
 
-1. **Regional Concentration:** **East** leads all territories with **$1,279,008.40** in revenue (31.4% share, 21.61% margin), whereas **North** generates **$643,273.00** (15.8% share).
-2. **Top Category & Product Performance:** **Electronics** is the highest-grossing category at **$2,035,139.75** (19.33% margin). The #1 individual SKU is **LG C4 42" OLED Display** (`PROD-010`) with **$476,542.55** across **423** units.
-3. **Digital Channel Dominance:** **E-Commerce** accounts for **52.8%** of revenue (**$2,148,998.76**), highlighting strong digital adoption alongside physical store and mobile app channels.
-4. **Seasonality & Monthly Peak:** Peak monthly revenue occurred in **2025-12** (**$225,205.53**), compared to the trough in **2024-08** (**$129,838.12**), reflecting Q4 holiday demand uplift.
+1. **Regional Performance:** **East** leads all territories with **INR 20,018,192.35** (26.09% share, 33.01% margin), while **North** generates **INR 18,063,891.81** (23.54% share).
+2. **Category & SKU Concentration:** **Electronics** dominates revenue at **INR 37,639,557.39** (32.82% margin). The #1 individual SKU is **LED Monitor** (`PROD-007`) at **INR 7,859,851.28** across **1,204** units.
+3. **Fulfillment & Payment Mix:** **Standard** delivery drives **61.25%** of revenue (**INR 46,995,718.32**), and **Cash on Delivery** is the top payment rail (**21.21%** share).
+4. **Monthly Peak & Seasonality:** Peak monthly revenue occurred in **2024-10** (**INR 3,857,735.51**), compared to the trough in **2024-06** (**INR 2,322,091.44**).
 
-## 3. Channel & Category Breakdown
+## 3. Delivery Mode & Category Breakdown
 
-### Sales by Channel
+### Sales by Delivery Mode
 
-| Channel | Total Sales | Share % | Orders |
+| Delivery Mode | Total Sales | Share % | Orders |
 | :--- | ---: | ---: | ---: |
-| E-Commerce | $2,148,998.76 | 52.81% | 2,554 |
-| Retail Store | $1,317,017.13 | 32.36% | 1,677 |
-| Mobile App | $603,370.01 | 14.83% | 769 |
+| Standard | INR 46,995,718.32 | 61.25% | 4,249 |
+| Express | INR 21,716,641.57 | 28.30% | 2,055 |
+| Same-Day | INR 8,018,829.38 | 10.45% | 696 |
 
-### Sales by Category
+### Sales by Product Category
 
 | Category | Total Sales | Total Profit | Margin % | Units |
 | :--- | ---: | ---: | ---: | ---: |
-| Electronics | $2,035,139.75 | $393,480.74 | 19.33% | 4,431 |
-| Furniture | $1,507,084.80 | $337,357.50 | 22.38% | 2,658 |
-| Office Supplies | $291,441.65 | $72,795.45 | 24.98% | 2,193 |
-| Apparel | $235,719.70 | $80,337.35 | 34.08% | 1,557 |
+| Electronics | INR 37,639,557.39 | INR 12,352,219.50 | 32.82% | 5,974 |
+| Furniture | INR 26,057,893.88 | INR 8,547,604.77 | 32.80% | 2,961 |
+| Clothing | INR 7,781,680.39 | INR 2,521,027.84 | 32.40% | 4,563 |
+| Grocery | INR 2,685,875.10 | INR 874,840.19 | 32.57% | 5,087 |
+| Office Supplies | INR 2,566,182.51 | INR 832,190.36 | 32.43% | 2,483 |
 
 ## 4. Recommended Actions
 
-1. **Targeted Growth in North:** Replicate top-performing E-Commerce bundles from **East** in **North** to close the regional revenue gap.
-2. **Holiday Inventory Readiness:** Pre-allocate safety stock for the Top 10 SKUs ahead of November–December based on observed Q4 seasonality.
-3. **Upstream POS / Export Validation:** Enforce schema-level positive-amount and ISO-date constraints at order capture so duplicate/negative-amount anomalies are caught before ETL.
+1. **Expand North Territory Penetration:** Replicate top-performing Electronics & Furniture promotions from **East** across **North** hubs.
+2. **Return Rate Reduction:** Investigate the 12.57% return rate (`880` transactions) by Product Category and Delivery Mode to protect net realized profit.
+3. **Upstream Schema Validation:** Enforce canonical Region/Gender enums, ISO dates, and `[0, 1]` Discount bounds at checkout/POS to eliminate the anomalies remediated in ETL.

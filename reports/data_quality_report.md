@@ -1,50 +1,46 @@
-# Data Quality Report — Retail & E-Commerce Sales Pipeline
+# Data Quality Report — Retail Customer & Sales Dataset
 
 ## 1. Summary Audit Trail
 
 | Stage / Metric | Row Count | Share of Raw | Notes |
 | :--- | ---: | ---: | :--- |
-| **Raw Input Rows (`retail_sales_raw.csv`)** | 5,062 | 100.00% | Initial ingested CSV records |
-| **Quarantined: Exact Duplicates** | 18 | 0.36% | Deduplicated on `(Order_ID, Product_ID, Order_Date, Sales, Quantity)` |
-| **Quarantined: Unrecoverable Errors** | 44 | 0.87% | Null/invalid sales, negative amounts, invalid dates, missing geography |
-| **Cleaned Valid Rows (`fact_sales.csv`)** | 5,000 | 98.78% | Reconciled rows loaded to Star Schema |
-| **Row Conservation Check** | 5,062 | 100.00% | `Cleaned + Duplicates + Errors == Raw` (`True`) |
+| **Raw Input Rows (`retail_customer_sales_dataset.csv`)** | 7,084 | 100.00% | Initial ingested CSV records (24 columns) |
+| **Quarantined: Duplicate `Transaction_ID` Rows** | 84 | 1.19% | Deduplicated after date/casing normalization (exact + format-variant dupes) |
+| **Quarantined: Unrecoverable Errors** | 0 | 0.00% | Missing/negative core financial amounts or corrupt order dates |
+| **Cleaned Valid Rows (`fact_sales.csv`)** | 7,000 | 98.81% | Reconciled rows loaded to Star Schema |
+| **Row Conservation Check** | 7,084 | 100.00% | `Cleaned + Duplicates + Errors == Raw` (`True`) |
 
-## 2. Quarantine Reason Breakdown
+## 2. Automated Remediations & Standardizations
 
-| Quarantine Rule Code | Rejected Rows | Action Taken |
+| Anomaly / Defect Type | Records Repaired | Resolution Policy |
 | :--- | ---: | :--- |
-| `DUPLICATE_ROW` | 18 | Routed to `data/quarantine/quarantined_duplicates.csv` |
-| `ERR_INVALID_DATE` | 8 | Routed to `data/quarantine/quarantined_errors.csv` |
-| `ERR_INVALID_OR_NULL_SALES` | 20 | Routed to `data/quarantine/quarantined_errors.csv` |
-| `ERR_MISSING_GEOGRAPHY` | 4 | Routed to `data/quarantine/quarantined_errors.csv` |
-| `ERR_NEGATIVE_AMOUNT` | 12 | Routed to `data/quarantine/quarantined_errors.csv` |
+| Non-ISO `Order_Date` formats (`DD-Mon-YYYY`, `DD/MM/YYYY`, `MM-DD-YYYY`) | 483 | Parsed deterministically and standardized to ISO `YYYY-MM-DD` |
+| Non-ISO `Delivery_Date` formats | 469 | Standardized to ISO `YYYY-MM-DD` |
+| Missing or out-of-order `Delivery_Date` (`< Order_Date`) | 120 | Imputed using `Delivery_Mode` SLA lead days (`Same-Day=0`, `Express=2`, `Standard=5`) |
+| `Region` typos & casing drift (`Sth`, `Nort`, `east`, `WEST`, `north`) | 159 | Corrected typos and normalized to Title Case (`North`, `South`, `East`, `West`) |
+| `Gender` casing & abbreviation drift (`M`, `F`, `male`, `FEMALE`) | 267 | Standardized to canonical `Male` / `Female` |
+| Blank or invalid `Discount` (`< 0` or `> 1`) | 77 | Back-calculated deterministically from `1 - Sales / (Quantity * Unit_Price)` |
+| Blank or outlier `Age` (`< 15` or `> 100`, e.g., `-12`, `999`) | 146 | Imputed from valid customer profile or median customer age |
+| Blank `Income` values | 245 | Imputed from valid customer profile or median income |
+| Blank `Customer_Rating` / `Satisfaction_Level` | 585 | Imputed with median rating / derived satisfaction tier |
 
-## 3. Automated Recoveries & Standardizations (Preserved Data)
+## 3. Financial & Star Schema Totals
 
-| Remediation Rule | Records Repaired | Outcome |
-| :--- | ---: | :--- |
-| Currency / formatted `Sales` strings (`$1,250.50`, `USD ...`, whitespace) | 15 | Stripped symbols & converted to `NUMBER(12,2)` |
-| Non-ISO `Order_Date` formats (`DD-MM-YYYY`, `MM/DD/YYYY`, `YYYY.MM.DD`) | 12 | Normalized to ISO `YYYY-MM-DD` |
-| Whitespace / casing drift (`Region`, `Sales_Channel`) | 28 | Normalized to canonical Title Case |
-| Null `Region` imputed from `State` lookup | 8 | Mapped deterministically via `STATE_TO_REGION` |
-| Null `Customer_ID` mapped to sentinel | 10 | Assigned `CUST-UNKNOWN` in `DIM_CUSTOMER` |
-
-## 4. Financial & Star Schema Totals
-
-- **Cleaned Total Sales:** `$4,069,385.90`
-- **Cleaned Total Profit:** `$883,971.04`
-- **Overall Profit Margin:** `21.72%`
-- **Distinct Valid Orders:** `5,000`
-- **Total Units Sold:** `10,839`
+- **Cleaned Total Sales:** `INR 76,731,189.27`
+- **Cleaned Total Cost:** `INR 51,603,306.61`
+- **Cleaned Total Profit:** `INR 25,127,882.66`
+- **Overall Profit Margin:** `32.75%`
+- **Distinct Valid Transactions:** `7,000`
+- **Total Units Sold:** `21,068`
+- **Returned Transactions (`Returned = Yes`):** `880` (`12.57%`)
 
 ### Star Schema Table Row Counts
 
 | Table | Row Count |
 | :--- | ---: |
-| `dim_date_rows` | 734 |
-| `dim_customer_rows` | 451 |
-| `dim_product_rows` | 40 |
-| `dim_geography_rows` | 16 |
-| `dim_channel_rows` | 3 |
-| `fact_sales_rows` | 5,000 |
+| `dim_date_rows` | 744 |
+| `dim_customer_rows` | 1,576 |
+| `dim_product_rows` | 25 |
+| `dim_geography_rows` | 48 |
+| `dim_channel_rows` | 45 |
+| `fact_sales_rows` | 7,000 |

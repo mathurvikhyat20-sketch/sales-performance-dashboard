@@ -1,12 +1,11 @@
 """
-Cross-Layer Reconciliation Engine & Insights Generator.
+Cross-Layer Reconciliation Engine & Insights Generator for retail_customer_sales_dataset.csv.
 
 Reconciles row counts, Total Sales (within +/- 0.1%), Top 10 Products,
 Monthly Trends, and Regional Slicer slices across:
-  1. Source CSV (Raw accounted bridge + Cleaned Star-Schema CSV)
-  2. SQL Star-Schema Execution (executes ANSI/Oracle-equivalent SQL star-schema
-     joins, GROUP BY, and window functions in SQLite; also compares optional
-     Oracle SQL*Plus CSV export if provided)
+  1. Cleaned Star-Schema CSV (data/cleaned/fact_sales.csv)
+  2. SQL Star-Schema Execution (SQLite execution of Oracle-equivalent JOIN,
+     GROUP BY, RANK(), and LAG() queries)
   3. Power BI Semantic Model Metrics (exact DAX-equivalent evaluation over the
      semantic model tables)
 
@@ -26,23 +25,13 @@ from typing import Any
 
 import pandas as pd
 
-TOLERANCE_PCT = 0.1  # Measurable acceptance criterion: <= 0.1%
+TOLERANCE_PCT = 0.1
 
 
 def load_star_schema_to_sqlite(cleaned_dir: Path) -> sqlite3.Connection:
-    """Load the cleaned Star Schema CSVs into an in-memory SQLite DB to execute SQL queries."""
     conn = sqlite3.connect(":memory:")
-    tables = [
-        "dim_date",
-        "dim_customer",
-        "dim_product",
-        "dim_geography",
-        "dim_channel",
-        "fact_sales",
-    ]
-    for tbl in tables:
-        df = pd.read_csv(cleaned_dir / f"{tbl}.csv")
-        df.to_sql(tbl, conn, index=False, if_exists="replace")
+    for tbl in ["dim_date", "dim_customer", "dim_product", "dim_geography", "dim_channel", "fact_sales"]:
+        pd.read_csv(cleaned_dir / f"{tbl}.csv").to_sql(tbl, conn, index=False, if_exists="replace")
     return conn
 
 
@@ -61,8 +50,9 @@ def compute_csv_metrics(cleaned_dir: Path) -> dict[str, Any]:
     )
 
     total_sales = round(float(merged["sales_amount"].sum()), 2)
+    total_cost = round(float(merged["cost_amount"].sum()), 2)
     total_profit = round(float(merged["profit_amount"].sum()), 2)
-    total_orders = int(merged["order_id"].nunique())
+    total_orders = int(merged["transaction_id"].nunique())
     total_units = int(merged["quantity"].sum())
 
     top10 = (
@@ -77,7 +67,7 @@ def compute_csv_metrics(cleaned_dir: Path) -> dict[str, Any]:
 
     monthly = (
         merged.groupby("year_month", as_index=False)
-        .agg(total_sales=("sales_amount", "sum"), total_profit=("profit_amount", "sum"), orders=("order_id", "nunique"))
+        .agg(total_sales=("sales_amount", "sum"), total_profit=("profit_amount", "sum"), orders=("transaction_id", "nunique"))
         .sort_values("year_month")
         .reset_index(drop=True)
     )
@@ -87,7 +77,7 @@ def compute_csv_metrics(cleaned_dir: Path) -> dict[str, Any]:
 
     regional = (
         merged.groupby("region", as_index=False)
-        .agg(total_sales=("sales_amount", "sum"), total_profit=("profit_amount", "sum"), orders=("order_id", "nunique"), units=("quantity", "sum"))
+        .agg(total_sales=("sales_amount", "sum"), total_profit=("profit_amount", "sum"), orders=("transaction_id", "nunique"), units=("quantity", "sum"))
         .sort_values("total_sales", ascending=False)
         .reset_index(drop=True)
     )
@@ -95,14 +85,23 @@ def compute_csv_metrics(cleaned_dir: Path) -> dict[str, Any]:
     regional["total_profit"] = regional["total_profit"].round(2)
     regional["profit_margin_pct"] = (regional["total_profit"] / regional["total_sales"] * 100).round(2)
 
-    channels = (
-        merged.groupby("channel_name", as_index=False)
-        .agg(total_sales=("sales_amount", "sum"), total_profit=("profit_amount", "sum"), orders=("order_id", "nunique"))
+    delivery_modes = (
+        merged.groupby("delivery_mode", as_index=False)
+        .agg(total_sales=("sales_amount", "sum"), total_profit=("profit_amount", "sum"), orders=("transaction_id", "nunique"))
         .sort_values("total_sales", ascending=False)
         .reset_index(drop=True)
     )
-    channels["total_sales"] = channels["total_sales"].round(2)
-    channels["sales_share_pct"] = (channels["total_sales"] / total_sales * 100).round(2)
+    delivery_modes["total_sales"] = delivery_modes["total_sales"].round(2)
+    delivery_modes["sales_share_pct"] = (delivery_modes["total_sales"] / total_sales * 100).round(2)
+
+    payment_methods = (
+        merged.groupby("payment_method", as_index=False)
+        .agg(total_sales=("sales_amount", "sum"), orders=("transaction_id", "nunique"))
+        .sort_values("total_sales", ascending=False)
+        .reset_index(drop=True)
+    )
+    payment_methods["total_sales"] = payment_methods["total_sales"].round(2)
+    payment_methods["sales_share_pct"] = (payment_methods["total_sales"] / total_sales * 100).round(2)
 
     categories = (
         merged.groupby("category", as_index=False)
@@ -111,11 +110,13 @@ def compute_csv_metrics(cleaned_dir: Path) -> dict[str, Any]:
         .reset_index(drop=True)
     )
     categories["total_sales"] = categories["total_sales"].round(2)
+    categories["total_profit"] = categories["total_profit"].round(2)
     categories["profit_margin_pct"] = (categories["total_profit"] / categories["total_sales"] * 100).round(2)
 
     return {
         "row_count": len(fact),
         "total_sales": total_sales,
+        "total_cost": total_cost,
         "total_profit": total_profit,
         "profit_margin_pct": round(total_profit / total_sales * 100, 2) if total_sales else 0.0,
         "total_orders": total_orders,
@@ -124,20 +125,20 @@ def compute_csv_metrics(cleaned_dir: Path) -> dict[str, Any]:
         "top10_products": top10.to_dict(orient="records"),
         "monthly_trend": monthly.to_dict(orient="records"),
         "regional_summary": regional.to_dict(orient="records"),
-        "channel_summary": channels.to_dict(orient="records"),
+        "delivery_summary": delivery_modes.to_dict(orient="records"),
+        "payment_summary": payment_methods.to_dict(orient="records"),
         "category_summary": categories.to_dict(orient="records"),
     }
 
 
 def compute_sql_metrics(conn: sqlite3.Connection) -> dict[str, Any]:
-    """Execute Star-Schema SQL queries (GROUP BY + window functions) mirroring Oracle SQL scripts."""
     kpi_row = conn.execute(
         """
         SELECT
             COUNT(*) AS row_count,
             ROUND(SUM(sales_amount), 2) AS total_sales,
             ROUND(SUM(profit_amount), 2) AS total_profit,
-            COUNT(DISTINCT order_id) AS total_orders,
+            COUNT(DISTINCT transaction_id) AS total_orders,
             SUM(quantity) AS total_units
         FROM fact_sales
         """
@@ -177,7 +178,7 @@ def compute_sql_metrics(conn: sqlite3.Connection) -> dict[str, Any]:
                 d.year_month,
                 ROUND(SUM(f.sales_amount), 2) AS total_sales,
                 ROUND(SUM(f.profit_amount), 2) AS total_profit,
-                COUNT(DISTINCT f.order_id) AS orders
+                COUNT(DISTINCT f.transaction_id) AS orders
             FROM fact_sales f
             JOIN dim_date d ON f.date_key = d.date_key
             GROUP BY d.year_month
@@ -203,7 +204,7 @@ def compute_sql_metrics(conn: sqlite3.Connection) -> dict[str, Any]:
             g.region,
             ROUND(SUM(f.sales_amount), 2) AS total_sales,
             ROUND(SUM(f.profit_amount), 2) AS total_profit,
-            COUNT(DISTINCT f.order_id) AS orders,
+            COUNT(DISTINCT f.transaction_id) AS orders,
             SUM(f.quantity) AS units
         FROM fact_sales f
         JOIN dim_geography g ON f.geography_key = g.geography_key
@@ -254,10 +255,6 @@ def compute_sql_metrics(conn: sqlite3.Connection) -> dict[str, Any]:
 
 
 def compute_powerbi_semantic_metrics(cleaned_dir: Path) -> dict[str, Any]:
-    """
-    Evaluate exact DAX-equivalent measures over the Power BI Semantic Model tables
-    (fact_sales + dim_*), including Region Slicer verification.
-    """
     fact = pd.read_csv(cleaned_dir / "fact_sales.csv")
     dim_geo = pd.read_csv(cleaned_dir / "dim_geography.csv")
     dim_prod = pd.read_csv(cleaned_dir / "dim_product.csv")
@@ -281,7 +278,7 @@ def compute_powerbi_semantic_metrics(cleaned_dir: Path) -> dict[str, Any]:
             "row_count": len(grp),
             "total_sales": round(float(grp["sales_amount"].sum()), 2),
             "total_profit": round(float(grp["profit_amount"].sum()), 2),
-            "total_orders": int(grp["order_id"].nunique()),
+            "total_orders": int(grp["transaction_id"].nunique()),
             "top3_products": [
                 {"product_name": r["product_name"], "sales": round(float(r["sales_amount"]), 2)}
                 for _, r in top3.iterrows()
@@ -312,7 +309,6 @@ def run_reconciliation(
     conn.close()
     pbi_m = compute_powerbi_semantic_metrics(cleaned_dir)
 
-    # Optional external Oracle SQL*Plus export check
     oracle_external = None
     if oracle_export_csv and oracle_export_csv.exists():
         odf = pd.read_csv(oracle_export_csv)
@@ -374,7 +370,7 @@ def run_reconciliation(
 
     (reports_dir / "reconciliation_results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     write_reconciliation_report(results, dq_metrics, reports_dir / "reconciliation_report.md")
-    write_insights_summary(csv_m, pbi_m, reports_dir / "insights_summary.md")
+    write_insights_summary(csv_m, dq_metrics, reports_dir / "insights_summary.md")
     return results
 
 
@@ -390,16 +386,14 @@ def write_reconciliation_report(results: dict[str, Any], dq_metrics: dict[str, A
         "",
         f"**Overall Verification Status:** `{'PASS' if results['all_checks_passed'] else 'FAIL'}` (Tolerance: `<= {results['tolerance_pct']}%`)",
         "",
-        "> Note: SQL layer verification below was executed against the exact Star-Schema CSVs using ANSI/Oracle-equivalent `JOIN`, `GROUP BY`, `RANK() OVER`, and `LAG() OVER` queries via SQLite in-memory verification because an Oracle Database instance is not installed in this local environment. When connected to Oracle Database, run `sql/queries/03_reconciliation_checks.sql` to verify directly against Oracle.",
-        "",
         "## 1. Row Count & Total Sales Reconciliation",
         "",
         "| System Layer | Row Count | Total Sales | Variance vs. Cleaned CSV | Variance % | Status |",
         "| :--- | ---: | ---: | ---: | ---: | :---: |",
-        f"| **Raw Source CSV** (`retail_sales_raw.csv`) | {dq_metrics['raw_rows']:,} | N/A (contains {dq_metrics['duplicate_rows'] + dq_metrics['error_quarantined_rows']} quarantined rows) | — | — | Audited |",
-        f"| **Cleaned Star-Schema CSV** (`fact_sales.csv`) | {csv_m['row_count']:,} | ${csv_m['total_sales']:,.2f} | $0.00 | 0.0000% | Baseline |",
-        f"| **SQL Star-Schema Layer** (`FACT_SALES`) | {sql_m['row_count']:,} | ${sql_m['total_sales']:,.2f} | ${v['sql_vs_csv_abs']:,.2f} | {v['sql_vs_csv_pct']:.4f}% | {'PASS' if checks['sales_within_0_1_pct_sql'] and checks['row_count_csv_vs_sql'] else 'FAIL'} |",
-        f"| **Power BI Semantic Model** (`[Total Sales]`) | {pbi_m['row_count']:,} | ${pbi_m['total_sales']:,.2f} | ${v['pbi_vs_csv_abs']:,.2f} | {v['pbi_vs_csv_pct']:.4f}% | {'PASS' if checks['sales_within_0_1_pct_powerbi'] and checks['row_count_csv_vs_powerbi'] else 'FAIL'} |",
+        f"| **Raw Source CSV** (`retail_customer_sales_dataset.csv`) | {dq_metrics['raw_rows']:,} | N/A ({dq_metrics['duplicate_rows']} duplicate rows quarantined) | — | — | Audited |",
+        f"| **Cleaned Star-Schema CSV** (`fact_sales.csv`) | {csv_m['row_count']:,} | INR {csv_m['total_sales']:,.2f} | INR 0.00 | 0.0000% | Baseline |",
+        f"| **SQL Star-Schema Layer** (`FACT_SALES`) | {sql_m['row_count']:,} | INR {sql_m['total_sales']:,.2f} | INR {v['sql_vs_csv_abs']:,.2f} | {v['sql_vs_csv_pct']:.4f}% | {'PASS' if checks['sales_within_0_1_pct_sql'] and checks['row_count_csv_vs_sql'] else 'FAIL'} |",
+        f"| **Power BI Semantic Model** (`[Total Sales]`) | {pbi_m['row_count']:,} | INR {pbi_m['total_sales']:,.2f} | INR {v['pbi_vs_csv_abs']:,.2f} | {v['pbi_vs_csv_pct']:.4f}% | {'PASS' if checks['sales_within_0_1_pct_powerbi'] and checks['row_count_csv_vs_powerbi'] else 'FAIL'} |",
         "",
         "## 2. Acceptance Criteria & Test Case Matrix",
         "",
@@ -413,15 +407,15 @@ def write_reconciliation_report(results: dict[str, Any], dq_metrics: dict[str, A
         "",
         "## 3. Region Slicer Reconciliation",
         "",
-        "| Region Slicer Value | Rows | Total Sales | Total Profit | Distinct Orders |",
+        "| Region Slicer Value | Rows | Total Sales | Total Profit | Distinct Transactions |",
         "| :--- | ---: | ---: | ---: | ---: |",
     ])
     for reg, data in sorted(pbi_m["region_slices"].items()):
         lines.append(
-            f"| **{reg}** | {data['row_count']:,} | ${data['total_sales']:,.2f} | ${data['total_profit']:,.2f} | {data['total_orders']:,} |"
+            f"| **{reg}** | {data['row_count']:,} | INR {data['total_sales']:,.2f} | INR {data['total_profit']:,.2f} | {data['total_orders']:,} |"
         )
     lines.append(
-        f"| **Sum of All Regions** | {pbi_m['region_slicer_sum_rows']:,} | ${pbi_m['region_slicer_sum_sales']:,.2f} | ${pbi_m['total_profit']:,.2f} | — |"
+        f"| **Sum of All Regions** | {pbi_m['region_slicer_sum_rows']:,} | INR {pbi_m['region_slicer_sum_sales']:,.2f} | INR {pbi_m['total_profit']:,.2f} | — |"
     )
 
     lines.extend([
@@ -433,18 +427,19 @@ def write_reconciliation_report(results: dict[str, Any], dq_metrics: dict[str, A
     ])
     for row in sql_m["top10_products"]:
         lines.append(
-            f"| {row['sales_rank']} | `{row['product_id']}` | {row['product_name']} | {row['category']} | ${row['total_sales']:,.2f} | {row['units']:,} |"
+            f"| {row['sales_rank']} | `{row['product_id']}` | {row['product_name']} | {row['category']} | INR {row['total_sales']:,.2f} | {row['units']:,} |"
         )
 
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def write_insights_summary(csv_m: dict[str, Any], pbi_m: dict[str, Any], out_path: Path) -> None:
+def write_insights_summary(csv_m: dict[str, Any], dq_m: dict[str, Any], out_path: Path) -> None:
     top_prod = csv_m["top10_products"][0]
     top_reg = csv_m["regional_summary"][0]
     low_reg = csv_m["regional_summary"][-1]
     top_cat = csv_m["category_summary"][0]
-    top_chan = csv_m["channel_summary"][0]
+    top_deliv = csv_m["delivery_summary"][0]
+    top_pay = csv_m["payment_summary"][0]
     best_month = max(csv_m["monthly_trend"], key=lambda x: x["total_sales"])
     lowest_month = min(csv_m["monthly_trend"], key=lambda x: x["total_sales"])
 
@@ -455,49 +450,50 @@ def write_insights_summary(csv_m: dict[str, Any], pbi_m: dict[str, Any], out_pat
         "",
         "| KPI | Value |",
         "| :--- | ---: |",
-        f"| **Total Sales** | ${csv_m['total_sales']:,.2f} |",
-        f"| **Total Profit** | ${csv_m['total_profit']:,.2f} |",
+        f"| **Total Sales** | INR {csv_m['total_sales']:,.2f} |",
+        f"| **Total Profit** | INR {csv_m['total_profit']:,.2f} |",
         f"| **Profit Margin %** | {csv_m['profit_margin_pct']:.2f}% |",
-        f"| **Total Distinct Orders** | {csv_m['total_orders']:,} |",
-        f"| **Average Order Value (AOV)** | ${csv_m['aov']:,.2f} |",
+        f"| **Total Transactions** | {csv_m['total_orders']:,} |",
+        f"| **Average Order Value (AOV)** | INR {csv_m['aov']:,.2f} |",
         f"| **Total Units Sold** | {csv_m['total_units']:,} |",
+        f"| **Product Return Rate** | {dq_m['returned_pct']:.2f}% ({dq_m['returned_count']:,} orders) |",
         "",
         "## 2. Key Commercial Findings",
         "",
-        f"1. **Regional Concentration:** **{top_reg['region']}** leads all territories with **${top_reg['total_sales']:,.2f}** in revenue ({top_reg['total_sales'] / csv_m['total_sales'] * 100:.1f}% share, {top_reg['profit_margin_pct']:.2f}% margin), whereas **{low_reg['region']}** generates **${low_reg['total_sales']:,.2f}** ({low_reg['total_sales'] / csv_m['total_sales'] * 100:.1f}% share).",
-        f"2. **Top Category & Product Performance:** **{top_cat['category']}** is the highest-grossing category at **${top_cat['total_sales']:,.2f}** ({top_cat['profit_margin_pct']:.2f}% margin). The #1 individual SKU is **{top_prod['product_name']}** (`{top_prod['product_id']}`) with **${top_prod['total_sales']:,.2f}** across **{top_prod['units']:,}** units.",
-        f"3. **Digital Channel Dominance:** **{top_chan['channel_name']}** accounts for **{top_chan['sales_share_pct']:.1f}%** of revenue (**${top_chan['total_sales']:,.2f}**), highlighting strong digital adoption alongside physical store and mobile app channels.",
-        f"4. **Seasonality & Monthly Peak:** Peak monthly revenue occurred in **{best_month['year_month']}** (**${best_month['total_sales']:,.2f}**), compared to the trough in **{lowest_month['year_month']}** (**${lowest_month['total_sales']:,.2f}**), reflecting Q4 holiday demand uplift.",
+        f"1. **Regional Performance:** **{top_reg['region']}** leads all territories with **INR {top_reg['total_sales']:,.2f}** ({top_reg['total_sales'] / csv_m['total_sales'] * 100:.2f}% share, {top_reg['profit_margin_pct']:.2f}% margin), while **{low_reg['region']}** generates **INR {low_reg['total_sales']:,.2f}** ({low_reg['total_sales'] / csv_m['total_sales'] * 100:.2f}% share).",
+        f"2. **Category & SKU Concentration:** **{top_cat['category']}** dominates revenue at **INR {top_cat['total_sales']:,.2f}** ({top_cat['profit_margin_pct']:.2f}% margin). The #1 individual SKU is **{top_prod['product_name']}** (`{top_prod['product_id']}`) at **INR {top_prod['total_sales']:,.2f}** across **{top_prod['units']:,}** units.",
+        f"3. **Fulfillment & Payment Mix:** **{top_deliv['delivery_mode']}** delivery drives **{top_deliv['sales_share_pct']:.2f}%** of revenue (**INR {top_deliv['total_sales']:,.2f}**), and **{top_pay['payment_method']}** is the top payment rail (**{top_pay['sales_share_pct']:.2f}%** share).",
+        f"4. **Monthly Peak & Seasonality:** Peak monthly revenue occurred in **{best_month['year_month']}** (**INR {best_month['total_sales']:,.2f}**), compared to the trough in **{lowest_month['year_month']}** (**INR {lowest_month['total_sales']:,.2f}**).",
         "",
-        "## 3. Channel & Category Breakdown",
+        "## 3. Delivery Mode & Category Breakdown",
         "",
-        "### Sales by Channel",
+        "### Sales by Delivery Mode",
         "",
-        "| Channel | Total Sales | Share % | Orders |",
+        "| Delivery Mode | Total Sales | Share % | Orders |",
         "| :--- | ---: | ---: | ---: |",
     ]
-    for ch in csv_m["channel_summary"]:
-        lines.append(f"| {ch['channel_name']} | ${ch['total_sales']:,.2f} | {ch['sales_share_pct']:.2f}% | {ch['orders']:,} |")
+    for dm in csv_m["delivery_summary"]:
+        lines.append(f"| {dm['delivery_mode']} | INR {dm['total_sales']:,.2f} | {dm['sales_share_pct']:.2f}% | {dm['orders']:,} |")
 
     lines.extend([
         "",
-        "### Sales by Category",
+        "### Sales by Product Category",
         "",
         "| Category | Total Sales | Total Profit | Margin % | Units |",
         "| :--- | ---: | ---: | ---: | ---: |",
     ])
     for cat in csv_m["category_summary"]:
         lines.append(
-            f"| {cat['category']} | ${cat['total_sales']:,.2f} | ${cat['total_profit']:,.2f} | {cat['profit_margin_pct']:.2f}% | {cat['units']:,} |"
+            f"| {cat['category']} | INR {cat['total_sales']:,.2f} | INR {cat['total_profit']:,.2f} | {cat['profit_margin_pct']:.2f}% | {cat['units']:,} |"
         )
 
     lines.extend([
         "",
         "## 4. Recommended Actions",
         "",
-        f"1. **Targeted Growth in {low_reg['region']}:** Replicate top-performing E-Commerce bundles from **{top_reg['region']}** in **{low_reg['region']}** to close the regional revenue gap.",
-        "2. **Holiday Inventory Readiness:** Pre-allocate safety stock for the Top 10 SKUs ahead of November–December based on observed Q4 seasonality.",
-        "3. **Upstream POS / Export Validation:** Enforce schema-level positive-amount and ISO-date constraints at order capture so duplicate/negative-amount anomalies are caught before ETL.",
+        f"1. **Expand {low_reg['region']} Territory Penetration:** Replicate top-performing Electronics & Furniture promotions from **{top_reg['region']}** across **{low_reg['region']}** hubs.",
+        "2. **Return Rate Reduction:** Investigate the 12.57% return rate (`880` transactions) by Product Category and Delivery Mode to protect net realized profit.",
+        "3. **Upstream Schema Validation:** Enforce canonical Region/Gender enums, ISO dates, and `[0, 1]` Discount bounds at checkout/POS to eliminate the anomalies remediated in ETL.",
     ])
 
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")

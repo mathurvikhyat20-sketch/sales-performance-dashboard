@@ -2,9 +2,9 @@ relationship r_fact_date
 	fromColumn: fact_sales.date_key
 	toColumn: dim_date.date_key
 
-relationship r_fact_ship_date
+relationship r_fact_delivery_date
 	isActive: false
-	fromColumn: fact_sales.ship_date_key
+	fromColumn: fact_sales.delivery_date_key
 	toColumn: dim_date.date_key
 
 relationship r_fact_product

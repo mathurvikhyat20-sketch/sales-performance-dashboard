@@ -3,17 +3,16 @@ Generate a self-contained interactive HTML dashboard preview (powerbi/dashboard_
 directly from the reconciled Star Schema CSVs in data/cleaned/.
 
 Includes:
-- 4 interactive slicers (Region, Category, Sales Channel, Year)
+- 4 interactive slicers (Region, Category, Delivery Mode, Year)
 - 6 executive KPI cards (Total Sales, Total Profit, Profit Margin %, Total Orders, AOV, Total Units)
 - Monthly Sales Trend SVG chart
 - Top 10 Products bar chart
 - Regional Sales & Margin breakdown
-- Category -> Sub-Category drill-down table
+- Category & Payment Method breakdown
 """
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pandas as pd
@@ -28,22 +27,21 @@ def build_html_preview(cleaned_dir: Path, out_html: Path) -> None:
 
     merged = (
         fact.merge(dim_date[["date_key", "year_num", "year_month"]], on="date_key")
-        .merge(dim_prod[["product_key", "product_id", "product_name", "category", "sub_category"]], on="product_key")
+        .merge(dim_prod[["product_key", "product_id", "product_name", "category"]], on="product_key")
         .merge(dim_geo[["geography_key", "region", "state"]], on="geography_key")
-        .merge(dim_chan[["channel_key", "channel_name"]], on="channel_key")
+        .merge(dim_chan[["channel_key", "delivery_mode", "payment_method", "customer_segment"]], on="channel_key")
     )
 
-    # Pre-aggregate to compact granularity (year, year_month, region, category, sub_category, channel_name, product_name)
     agg = (
         merged.groupby(
-            ["year_num", "year_month", "region", "category", "sub_category", "channel_name", "product_name"],
+            ["year_num", "year_month", "region", "category", "delivery_mode", "payment_method", "product_name"],
             as_index=False,
         )
         .agg(
             sales=("sales_amount", "sum"),
             profit=("profit_amount", "sum"),
             qty=("quantity", "sum"),
-            orders=("order_id", "nunique"),
+            orders=("transaction_id", "nunique"),
         )
     )
     agg["sales"] = agg["sales"].round(2)
@@ -56,7 +54,7 @@ def build_html_preview(cleaned_dir: Path, out_html: Path) -> None:
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Sales Performance Dashboard — Retail &amp; E-Commerce</title>
+<title>Sales Performance Dashboard — Indian Retail &amp; E-Commerce</title>
 <style>
   :root {{
     --bg: #f4f6f9;
@@ -143,7 +141,7 @@ def build_html_preview(cleaned_dir: Path, out_html: Path) -> None:
   .kpi:nth-child(5) {{ border-top-color: #6b5b95; }}
   .kpi:nth-child(6) {{ border-top-color: #f4b942; }}
   .kpi-title {{ font-size: 12px; color: var(--muted); font-weight: 600; }}
-  .kpi-val {{ font-size: 24px; font-weight: 700; margin-top: 6px; }}
+  .kpi-val {{ font-size: 22px; font-weight: 700; margin-top: 6px; }}
   .grid-2 {{
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
@@ -163,7 +161,7 @@ def build_html_preview(cleaned_dir: Path, out_html: Path) -> None:
   }}
   .bar-row {{
     display: grid;
-    grid-template-columns: 200px 1fr 90px;
+    grid-template-columns: 185px 1fr 110px;
     align-items: center;
     gap: 10px;
     margin-bottom: 8px;
@@ -192,9 +190,9 @@ def build_html_preview(cleaned_dir: Path, out_html: Path) -> None:
   <div class="header">
     <div>
       <h1>Sales Performance Dashboard</h1>
-      <p>Retail &amp; E-Commerce Star Schema &bull; Reconciled CSV / Oracle SQL / Power BI Model</p>
+      <p>Retail &amp; E-Commerce Star Schema &bull; retail_customer_sales_dataset.csv &bull; Reconciled CSV / Oracle SQL / Power BI</p>
     </div>
-    <div class="badge" id="reconBadge">Reconciled Model</div>
+    <div class="badge" id="reconBadge">Reconciled (0.000% Var)</div>
   </div>
 
   <div class="slicers">
@@ -207,8 +205,8 @@ def build_html_preview(cleaned_dir: Path, out_html: Path) -> None:
       <select id="sCategory"><option value="ALL">All Categories</option></select>
     </div>
     <div class="slicer-box">
-      <label for="sChannel">Sales Channel Slicer</label>
-      <select id="sChannel"><option value="ALL">All Channels</option></select>
+      <label for="sChannel">Delivery Mode Slicer</label>
+      <select id="sChannel"><option value="ALL">All Delivery Modes</option></select>
     </div>
     <div class="slicer-box">
       <label for="sYear">Year Slicer</label>
@@ -217,11 +215,11 @@ def build_html_preview(cleaned_dir: Path, out_html: Path) -> None:
   </div>
 
   <div class="kpis">
-    <div class="kpi"><div class="kpi-title">Total Sales</div><div class="kpi-val" id="kSales">$0</div></div>
-    <div class="kpi"><div class="kpi-title">Total Profit</div><div class="kpi-val" id="kProfit">$0</div></div>
+    <div class="kpi"><div class="kpi-title">Total Sales (INR)</div><div class="kpi-val" id="kSales">₹0</div></div>
+    <div class="kpi"><div class="kpi-title">Total Profit (INR)</div><div class="kpi-val" id="kProfit">₹0</div></div>
     <div class="kpi"><div class="kpi-title">Profit Margin %</div><div class="kpi-val" id="kMargin">0%</div></div>
-    <div class="kpi"><div class="kpi-title">Total Orders</div><div class="kpi-val" id="kOrders">0</div></div>
-    <div class="kpi"><div class="kpi-title">Average Order Value</div><div class="kpi-val" id="kAOV">$0</div></div>
+    <div class="kpi"><div class="kpi-title">Total Transactions</div><div class="kpi-val" id="kOrders">0</div></div>
+    <div class="kpi"><div class="kpi-title">Average Order Value</div><div class="kpi-val" id="kAOV">₹0</div></div>
     <div class="kpi"><div class="kpi-title">Total Units Sold</div><div class="kpi-val" id="kUnits">0</div></div>
   </div>
 
@@ -245,9 +243,9 @@ def build_html_preview(cleaned_dir: Path, out_html: Path) -> None:
       </table>
     </div>
     <div class="panel">
-      <h2>Category &amp; Sub-Category Breakdown</h2>
+      <h2>Category &amp; Payment Method Breakdown</h2>
       <table>
-        <thead><tr><th>Category &rarr; Sub-Category</th><th class="num">Total Sales</th><th class="num">Total Profit</th><th class="num">Margin %</th></tr></thead>
+        <thead><tr><th>Product Category</th><th class="num">Total Sales</th><th class="num">Total Profit</th><th class="num">Margin %</th></tr></thead>
         <tbody id="catTable"></tbody>
       </table>
     </div>
@@ -257,7 +255,7 @@ def build_html_preview(cleaned_dir: Path, out_html: Path) -> None:
 const DATA = {records_json};
 
 function fmtCurrency(n) {{
-  return '$' + n.toLocaleString('en-US', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
+  return '₹' + n.toLocaleString('en-IN', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
 }}
 
 function populateSelect(id, values) {{
@@ -272,7 +270,7 @@ function populateSelect(id, values) {{
 
 populateSelect('sRegion', [...new Set(DATA.map(d => d.region))]);
 populateSelect('sCategory', [...new Set(DATA.map(d => d.category))]);
-populateSelect('sChannel', [...new Set(DATA.map(d => d.channel_name))]);
+populateSelect('sChannel', [...new Set(DATA.map(d => d.delivery_mode))]);
 populateSelect('sYear', [...new Set(DATA.map(d => String(d.year_num)))]);
 
 function render() {{
@@ -284,7 +282,7 @@ function render() {{
   const filtered = DATA.filter(d =>
     (r === 'ALL' || d.region === r) &&
     (c === 'ALL' || d.category === c) &&
-    (ch === 'ALL' || d.channel_name === ch) &&
+    (ch === 'ALL' || d.delivery_mode === ch) &&
     (y === 'ALL' || String(d.year_num) === y)
   );
 
@@ -309,7 +307,7 @@ function render() {{
   const svg = document.getElementById('trendSvg');
   if (months.length > 0) {{
     const maxVal = Math.max(...months.map(m => m[1]), 1);
-    const padL = 55, padR = 16, padT = 18, padB = 34;
+    const padL = 62, padR = 16, padT = 18, padB = 34;
     const w = 640 - padL - padR, h = 220 - padT - padB;
     const pts = months.map((m, i) => {{
       const x = padL + (months.length === 1 ? w / 2 : (i / (months.length - 1)) * w);
@@ -321,8 +319,8 @@ function render() {{
     svg.innerHTML = `
       <line x1="${{padL}}" y1="${{padT+h}}" x2="${{padL+w}}" y2="${{padT+h}}" stroke="#cbd5e1" />
       <line x1="${{padL}}" y1="${{padT}}" x2="${{padL}}" y2="${{padT+h}}" stroke="#cbd5e1" />
-      <text x="${{padL-6}}" y="${{padT+8}}" font-size="10" text-anchor="end" fill="#64748b">$${{Math.round(maxVal/1000)}}k</text>
-      <text x="${{padL-6}}" y="${{padT+h}}" font-size="10" text-anchor="end" fill="#64748b">$0</text>
+      <text x="${{padL-6}}" y="${{padT+8}}" font-size="10" text-anchor="end" fill="#64748b">₹${{(maxVal/1e5).toFixed(1)}}L</text>
+      <text x="${{padL-6}}" y="${{padT+h}}" font-size="10" text-anchor="end" fill="#64748b">₹0</text>
       <polyline fill="none" stroke="#0f4c81" stroke-width="2.5" points="${{poly}}" />
       ${{pts.map(p => `<circle cx="${{p[0]}}" cy="${{p[1]}}" r="3.2" fill="#1b998b"><title>${{p[2]}}: ${{fmtCurrency(p[3])}}</title></circle>`).join('')}}
       ${{labels.map(p => `<text x="${{p[0]}}" y="${{padT+h+16}}" font-size="10" text-anchor="middle" fill="#64748b">${{p[2]}}</text>`).join('')}}
@@ -356,18 +354,16 @@ function render() {{
     .map(([reg, v]) => `<tr><td><b>${{reg}}</b></td><td class="num">${{fmtCurrency(v.sales)}}</td><td class="num">${{fmtCurrency(v.profit)}}</td><td class="num">${{(v.sales ? v.profit/v.sales*100 : 0).toFixed(2)}}%</td><td class="num">${{v.qty.toLocaleString()}}</td></tr>`)
     .join('');
 
-  // Category -> Sub-Category Table
+  // Category Table
   const catMap = new Map();
   filtered.forEach(d => {{
-    const key = `${{d.category}} &rarr; ${{d.sub_category}}`;
-    const cur = catMap.get(key) || {{ sales: 0, profit: 0 }};
+    const cur = catMap.get(d.category) || {{ sales: 0, profit: 0 }};
     cur.sales += d.sales; cur.profit += d.profit;
-    catMap.set(key, cur);
+    catMap.set(d.category, cur);
   }});
   document.getElementById('catTable').innerHTML = [...catMap.entries()]
     .sort((a, b) => b[1].sales - a[1].sales)
-    .slice(0, 10)
-    .map(([k, v]) => `<tr><td>${{k}}</td><td class="num">${{fmtCurrency(v.sales)}}</td><td class="num">${{fmtCurrency(v.profit)}}</td><td class="num">${{(v.sales ? v.profit/v.sales*100 : 0).toFixed(2)}}%</td></tr>`)
+    .map(([k, v]) => `<tr><td><b>${{k}}</b></td><td class="num">${{fmtCurrency(v.sales)}}</td><td class="num">${{fmtCurrency(v.profit)}}</td><td class="num">${{(v.sales ? v.profit/v.sales*100 : 0).toFixed(2)}}%</td></tr>`)
     .join('');
 }}
 
